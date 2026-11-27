@@ -21,6 +21,7 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -91,8 +92,8 @@ public class HeadBrowser implements ClientModInitializer {
         if(CLIENT.isGameLoadFinished()) presentError(message, e.toString());
     }
 
-    public static boolean canGetHeadItem() {
-        return CLIENT.player != null && (CLIENT.player.gameMode() == GameType.CREATIVE || CLIENT.hasSingleplayerServer());
+    public static boolean canGetHeadItem(Player player) {
+        return player != null && player.isCreative();
     }
 
     public static void getItem(ItemStack item) {

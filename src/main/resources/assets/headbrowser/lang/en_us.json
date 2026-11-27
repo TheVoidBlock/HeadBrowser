@@ -5,14 +5,12 @@
   "alert.headbrowser.skin-fail-code": "Failed to change skin (code: %s)",
 
   "tooltip.headbrowser.head.get-head-option": "Get head",
-  "tooltip.headbrowser.head.get-multiple-option": "Get multiple heads",
   "tooltip.headbrowser.head.equip-as-skin-option": "Equip head as skin",
   "tooltip.headbrowser.head.view-head-info-option": "View Head Info",
   "tooltip.headbrowser.head.add-to-favorites-option": "Add to favorites",
   "tooltip.headbrowser.head.remove-from-favorites-option": "Remove from favorites",
 
   "tooltip.headbrowser.head.left-click-option": "Left Click - %s",
-  "tooltip.headbrowser.head.alt-left-click-option": "Alt + Left Click - %s",
   "tooltip.headbrowser.head.middle-click-option": "Middle Click - %s",
   "tooltip.headbrowser.head.right-click-option": "Right Click - %s",
   "tooltip.headbrowser.head.shift-right-click-option": "Shift + Right Click - %s",

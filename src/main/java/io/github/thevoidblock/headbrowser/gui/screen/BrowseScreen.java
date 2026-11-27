@@ -2,6 +2,7 @@ package io.github.thevoidblock.headbrowser.gui.screen;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.thevoidblock.headbrowser.*;
 import io.github.thevoidblock.headbrowser.gui.UIConstants;
 import io.github.thevoidblock.headbrowser.gui.renderer.LayoutRenderer;
@@ -17,7 +18,9 @@ import net.minecraft.client.gui.screens.Screen;
 import java.util.*;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -315,6 +318,21 @@ public class BrowseScreen extends Screen {
     }
 
     private void onHeadClicked(InputWithModifiers input, ItemStack stack, MinecraftHeadsAPI.Head head) {
-        // TODO
+        if(input.input() == InputConstants.MOUSE_BUTTON_RIGHT) {
+
+        } else {
+            getHead(head);
+        }
+    }
+
+    private void getHead(MinecraftHeadsAPI.Head head) {
+        LocalPlayer player = this.minecraft.player;
+
+        if(!HeadBrowser.canGetHeadItem(player)) {
+            return;
+        }
+
+        minecraft.gui.setScreen(new BrowserChildCreativeInventoryScreen(minecraft, this));
+        player.containerMenu.setCarried(head.toItem());
     }
 }

@@ -1,5 +1,6 @@
 package io.github.thevoidblock.headbrowser;
 
+import static io.github.thevoidblock.headbrowser.HeadBrowser.CLIENT;
 import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.HEADS;
 
 import net.minecraft.ChatFormatting;
@@ -15,10 +16,8 @@ public class Styler {
 
         MutableComponent hints = Component.empty().setStyle(Style.EMPTY.withBold(false).withColor(ChatFormatting.WHITE));
 
-        if(HeadBrowser.canGetHeadItem()) {
+        if(HeadBrowser.canGetHeadItem(CLIENT.player)) {
             hints.append(Component.translatable("tooltip.headbrowser.head.left-click-option", Component.translatable("tooltip.headbrowser.head.get-head-option")));
-            hints.append("\n");
-            hints.append(Component.translatable("tooltip.headbrowser.head.alt-left-click-option", Component.translatable("tooltip.headbrowser.head.get-multiple-option")));
             hints.append("\n");
         }
 
