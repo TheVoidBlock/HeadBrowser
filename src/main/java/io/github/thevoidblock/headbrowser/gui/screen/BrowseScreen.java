@@ -18,7 +18,6 @@ import net.minecraft.client.gui.screens.Screen;
 import java.util.*;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -78,30 +77,30 @@ public class BrowseScreen extends Screen {
 
     @Override
     public void init() {
-        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
-        this.addRenderableOnly(new LayoutRenderer(layout, SPACING));
+        LinearLayout root = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
+        this.addRenderableOnly(new LayoutRenderer(root, SPACING));
 
         LinearLayout body = buildBody();
         LinearLayout footer = buildFooter(-1);
 
-        layout.addChild(body);
-        layout.addChild(footer);
+        root.addChild(body);
+        root.addChild(footer);
 
-        layout.spacing(SPACING);
+        root.spacing(SPACING);
 
-        layout.arrangeElements();
+        root.arrangeElements();
 
-        layout.removeChildren();
-        layout.addChild(buildHeader(layout.getWidth()));
-        layout.addChild(body);
-        layout.addChild(buildFooter(layout.getWidth()));
+        root.removeChildren();
+        root.addChild(buildHeader(root.getWidth()));
+        root.addChild(body);
+        root.addChild(buildFooter(root.getWidth()));
 
-        layout.arrangeElements();
+        root.arrangeElements();
 
-        layout.setX((this.width - layout.getWidth()) / 2);
-        layout.setY((this.height - layout.getHeight()) / 2);
+        root.setX((this.width - root.getWidth()) / 2);
+        root.setY((this.height - root.getHeight()) / 2);
 
-        layout.visitWidgets(this::addRenderableWidget);
+        root.visitWidgets(this::addRenderableWidget);
 
         this.setInitialFocus(this.searchBox);
     }
@@ -109,7 +108,7 @@ public class BrowseScreen extends Screen {
     private LinearLayout buildHeader(int parentWidth) {
         LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL);
 
-        MultiLineTextWidget title = new MultiLineTextWidget(TITLE, minecraft.font);
+        StringWidget title = new StringWidget(TITLE, minecraft.font);
 
         layout.addChild(SpacerElement.width((parentWidth - title.getWidth()) / 2));
         layout.addChild(title);
