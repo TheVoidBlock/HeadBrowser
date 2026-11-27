@@ -6,14 +6,10 @@
   "injectors": {
     "defaultRequire": 1
   },
-  "mixins": [
-    "GridLayoutAccessor"
-  ],
-  "client": [
-    "PauseScreenMixin",
-    "TitleScreenMixin"
-  ],
   "mixinextras": {
     "minVersion": "0.5.4"
-  }
+  },
+  "client": [
+    "TooltipMixin"
+  ]
 }

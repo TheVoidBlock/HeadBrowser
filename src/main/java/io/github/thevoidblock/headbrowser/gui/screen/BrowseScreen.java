@@ -1,0 +1,320 @@
+package io.github.thevoidblock.headbrowser.gui.screen;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import io.github.thevoidblock.headbrowser.*;
+import io.github.thevoidblock.headbrowser.gui.UIConstants;
+import io.github.thevoidblock.headbrowser.gui.renderer.LayoutRenderer;
+import io.github.thevoidblock.headbrowser.gui.widget.ItemSlotButton;
+import io.github.thevoidblock.headbrowser.gui.widget.ScalableCheckbox;
+import io.github.thevoidblock.headbrowser.gui.widget.SearchBox;
+import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.layouts.SpacerElement;
+import net.minecraft.client.gui.screens.Screen;
+
+import java.util.*;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.HEADS;
+
+public class BrowseScreen extends Screen {
+    private static final Component TITLE = Component.translatable("screen.headbrowser.browse.title");
+    private static final Component SEARCH_ICON = Component.literal("\uD83D\uDD0E");
+    private static final int HEAD_GRID_ROWS = 7;
+    private static final int HEAD_GRID_COLUMNS = 7;
+    private static final int HEADS_PER_PAGE = HEAD_GRID_ROWS * HEAD_GRID_COLUMNS;
+    private static final int CHECKBOX_SIZE = 13;
+    private static final int SPACING = 11;
+    private static final int BORDER_PADDING = 4;
+    private static final int SURROUNDING_PAGE_BUTTONS = 1;
+    private static final int PAGE_BUTTON_PADDING = 4;
+    private static final int PAGE_BUTTON_GAP = 5;
+
+    private final static Gson GSON = new GsonBuilder().create();
+
+    private final MinecraftHeadsAPI.HEADS heads;
+    private List<MinecraftHeadsAPI.Head> filteredHeads;
+    private final Map<Integer, Boolean> enabledCategories = new HashMap<>();
+    private int page = 0;
+    private String searchQuery = "";
+    private Button searchButton = null;
+    private SearchBox searchBox = null;
+
+    public BrowseScreen(MinecraftHeadsAPI.HEADS heads) {
+        super(TITLE);
+
+        this.heads = heads;
+
+        heads.categories.keySet().forEach(id -> enabledCategories.put(id, true));
+        resetFilterHeads();
+    }
+
+    private static void openInternal(Minecraft client, MinecraftHeadsAPI.HEADS heads) {
+        if(HEADS.data.isEmpty()) {
+//            client.gui.setScreen(new DownloadingScreen()); TODO
+            return;
+        }
+
+        client.gui.setScreen(new BrowseScreen(heads));
+    }
+
+    public static void open(Minecraft client, MinecraftHeadsAPI.HEADS heads) {
+        if(HeadBrowser.componentsBound()) {
+            BrowseScreen.openInternal(client, heads);
+        } else {
+//            client.gui.setScreen(new LoadingScreen(Component.translatable("loading.headbrowser.resources"))); TODO
+            HeadBrowser.loadResources().thenAccept(_ -> BrowseScreen.openInternal(client, heads));
+        }
+    }
+
+    @Override
+    public void init() {
+        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
+        this.addRenderableOnly(new LayoutRenderer(layout, SPACING));
+
+        LinearLayout body = buildBody();
+        LinearLayout footer = buildFooter(-1);
+
+        layout.addChild(body);
+        layout.addChild(footer);
+
+        layout.spacing(SPACING);
+
+        layout.arrangeElements();
+
+        layout.removeChildren();
+        layout.addChild(buildHeader(layout.getWidth()));
+        layout.addChild(body);
+        layout.addChild(buildFooter(layout.getWidth()));
+
+        layout.arrangeElements();
+
+        layout.setX((this.width - layout.getWidth()) / 2);
+        layout.setY((this.height - layout.getHeight()) / 2);
+
+        layout.visitWidgets(this::addRenderableWidget);
+
+        this.setInitialFocus(this.searchBox);
+    }
+
+    private LinearLayout buildHeader(int parentWidth) {
+        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL);
+
+        MultiLineTextWidget title = new MultiLineTextWidget(TITLE, minecraft.font);
+
+        layout.addChild(SpacerElement.width((parentWidth - title.getWidth()) / 2));
+        layout.addChild(title);
+
+        return layout;
+    }
+
+    private GridLayout buildHeadGrid() {
+        GridLayout layout = new GridLayout();
+
+        int offset = HEADS_PER_PAGE * page;
+
+        for(int row = 0; row < HEAD_GRID_ROWS; ++row) {
+            for(int column = 0; column < HEAD_GRID_COLUMNS; ++column) {
+                int index = row * HEAD_GRID_COLUMNS + column + offset;
+
+                if(index >= filteredHeads.size()) {
+                    layout.addChild(ItemSlotButton.getSpacer(), row, column);
+                } else {
+                    layout.addChild(getHeadButton(filteredHeads.get(index)), row, column);
+                }
+            }
+        }
+
+        this.addRenderableOnly(new LayoutRenderer(layout, BORDER_PADDING));
+
+        return layout;
+    }
+
+    private LinearLayout buildSearch(GridLayout headGrid) {
+        this.searchBox = new SearchBox(minecraft.font, event -> {
+            if(this.searchButton != null) {
+                this.searchButton.playDownSound(minecraft.getSoundManager());
+                this.searchButton.onPress(event);
+            }
+        });
+
+        this.searchButton = Button.builder(SEARCH_ICON, _ -> {
+            this.searchQuery = this.searchBox.getValue();
+            this.filter();
+        }).width(UIConstants.SLIM_BUTTON_WIDTH).build();
+
+        this.searchBox.setWidth(headGrid.getWidth() - searchButton.getWidth());
+        this.searchBox.setValue(this.searchQuery);
+
+        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL);
+        layout.addChild(this.searchBox);
+        layout.addChild(this.searchButton);
+
+        this.addRenderableOnly(new LayoutRenderer(layout, BORDER_PADDING));
+
+        return layout;
+    }
+
+    private LinearLayout buildSearchAndHeads() {
+        GridLayout headGrid = buildHeadGrid();
+        headGrid.arrangeElements();
+
+        LinearLayout layout = new LinearLayout(10, 10, LinearLayout.Orientation.VERTICAL);
+        layout.addChild(buildSearch(headGrid));
+        layout.addChild(headGrid);
+
+        layout.spacing(SPACING);
+
+        return layout;
+    }
+
+    private LinearLayout buildCategories() {
+        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
+
+        heads.categories.keySet().forEach(id -> {
+            layout.addChild(new ScalableCheckbox(heads.getCategoryText(id), minecraft.font, CHECKBOX_SIZE, enabledCategories.get(id), (checkbox, input) -> {
+                if(input.hasAltDown()) {
+                    this.enabledCategories.replaceAll((key, enabled) -> Objects.equals(key, id) == enabled);
+                } else {
+                    this.enabledCategories.put(id, !checkbox.isChecked());
+                }
+
+                this.filter();
+                this.rebuildWidgets();
+            }));
+        });
+
+        this.addRenderableOnly(new LayoutRenderer(layout, BORDER_PADDING));
+
+        return layout;
+    }
+
+    private LinearLayout buildBody() {
+        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL);
+        layout.addChild(buildSearchAndHeads());
+        layout.addChild(buildCategories());
+
+        layout.spacing(SPACING);
+
+        return layout;
+    }
+
+    private LinearLayout buildFooter(int parentWidth) {
+        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL);
+        LinearLayout pageButtons = buildPageButtons();
+        pageButtons.arrangeElements();
+
+        layout.addChild(SpacerElement.width((parentWidth - pageButtons.getWidth()) / 2));
+        layout.addChild(pageButtons);
+
+        if(parentWidth != -1) {
+            this.addRenderableOnly(new LayoutRenderer(pageButtons, BORDER_PADDING));
+        }
+
+        return layout;
+    }
+
+    private LinearLayout buildPageButtons() {
+        int lastPage = this.getLastPage();
+        int firstPage = this.getFirstPage();
+
+        SpacerElement spacer = SpacerElement.width(PAGE_BUTTON_GAP);
+
+        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL);
+        layout.addChild(pageButton("<", this.page - 1));
+
+        layout.addChild(spacer);
+
+        layout.addChild(pageButton(this.getFirstPage()));
+
+        for(int pageAddition = -SURROUNDING_PAGE_BUTTONS; pageAddition <= SURROUNDING_PAGE_BUTTONS; ++pageAddition) {
+            int pageButtonNumber = this.page + pageAddition;
+            if(pageButtonNumber > getFirstPage() && pageButtonNumber < lastPage) {
+                layout.addChild(pageButton(pageButtonNumber));
+            }
+        }
+
+        if(firstPage != lastPage) {
+            layout.addChild(pageButton(lastPage));
+        }
+
+        layout.addChild(spacer);
+
+        layout.addChild(pageButton(">", this.page + 1));
+
+        return layout;
+    }
+
+    private int getLastPage() {
+        return (this.filteredHeads.size() - 1) / HEADS_PER_PAGE;
+    }
+
+    private int getFirstPage() {
+        return 0;
+    }
+
+    private Button pageButton(String label, int page) {
+        Component text = Component.literal(label);
+
+        Button button = Button.builder(text, _ -> {
+            this.page = page;
+            this.rebuildWidgets();
+        }).width(minecraft.font.width(text) + PAGE_BUTTON_PADDING * 2).build();
+
+        button.active = page != this.page && page >= 0 && page <= getLastPage();
+
+        return button;
+    }
+
+    private Button pageButton(int page) {
+        return pageButton(String.valueOf(page + 1), page);
+    }
+
+    private void resetFilterHeads() {
+        this.filteredHeads = new ArrayList<>(heads.data);
+    }
+
+    private void filter() {
+        resetFilterHeads();
+        filterCategories();
+        filterSearch();
+
+        this.page = 0;
+        this.rebuildWidgets();
+    }
+
+    private void filterCategories() {
+        filteredHeads.removeIf(head -> !enabledCategories.get(head.category()));
+    }
+
+    private void filterSearch() {
+        filteredHeads.removeIf(head -> {
+            String[] keywords = searchQuery.toLowerCase().split(" ");
+
+            for(String keyword : keywords) {
+                if(!head.name().toLowerCase().contains(keyword)) {
+                    return true;
+                }
+            }
+
+            return false;
+        });
+    }
+
+    private ItemSlotButton getHeadButton(MinecraftHeadsAPI.Head head) {
+        ItemStack stack = head.toItem();
+        ItemSlotButton button = new ItemSlotButton(stack, (_, input) -> onHeadClicked(input, stack, head));
+        button.setTooltip(Styler.StyleHeadTooltip(head.name(), head.category(), false));
+        return button;
+    }
+
+    private void onHeadClicked(InputWithModifiers input, ItemStack stack, MinecraftHeadsAPI.Head head) {
+        // TODO
+    }
+}

@@ -1,8 +1,9 @@
 package io.github.thevoidblock.headbrowser;
 
-import io.github.thevoidblock.headbrowser.gui.BrowseScreen;
-import io.github.thevoidblock.headbrowser.gui.BrowserChildCreativeInventoryScreen;
-import io.github.thevoidblock.headbrowser.gui.ErrorScreen;
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.thevoidblock.headbrowser.gui.UIConstants;
+import io.github.thevoidblock.headbrowser.gui.screen.BrowseScreen;
+import io.github.thevoidblock.headbrowser.gui.screen.BrowserChildCreativeInventoryScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -24,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.WorldDataConfiguration;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,31 +33,33 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import static java.lang.String.format;
-import static java.lang.System.currentTimeMillis;
 
 public class HeadBrowser implements ClientModInitializer {
     public static final String MOD_ID = "headbrowser";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final Minecraft CLIENT = Minecraft.getInstance();
     public static final String ISSUES_URL = "https://github.com/TheVoidBlock/HeadBrowser/issues/new";
-    public static final io.github.thevoidblock.headbrowser.HeadBrowserConfig CONFIG = io.github.thevoidblock.headbrowser.HeadBrowserConfig.createAndLoad();
+//    public static final io.github.thevoidblock.headbrowser.HeadBrowserConfig CONFIG = io.github.thevoidblock.headbrowser.HeadBrowserConfig.createAndLoad(); TODO
     public static final File MOD_FOLDER = new File(CLIENT.gameDirectory, MOD_ID);
-    
-    public static final int SQUARE_BUTTON_SIDE_LENGTH = 20;
 
     @Override
     public void onInitializeClient() {
-        if(CONFIG.modEnabled()) {
+//        if(CONFIG.modEnabled()) { TODO
             if(!MinecraftHeadsAPI.readHeads()) {
                 MinecraftHeadsAPI.downloadAndSaveHeads();
-            } else if(currentTimeMillis() - MinecraftHeadsAPI.HEADS.downloadTime > CONFIG.cacheExpirationTime() * 1000L) {
-                LOGGER.info("Heads cache expired. Downloading new heads");
-                MinecraftHeadsAPI.downloadAndSaveHeads();
             }
-        }
+//            } else if(currentTimeMillis() - MinecraftHeadsAPI.HEADS.downloadTime > CONFIG.cacheExpirationTime() * 1000L) {
+//                LOGGER.info("Heads cache expired. Downloading new heads");
+//                MinecraftHeadsAPI.downloadAndSaveHeads();
+//            }
+//        }
 
         KeyBindings.registerBindFunctions();
         ClientTickScheduler.register();
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     public static boolean componentsBound() {
@@ -81,7 +83,7 @@ public class HeadBrowser implements ClientModInitializer {
     }
 
     private static void presentError(String message, String error) {
-        CLIENT.gui.setScreen(new ErrorScreen(message, error));
+//        CLIENT.gui.setScreen(new ErrorScreen(message, error)); TODO
     }
 
     public static void error(String message, Exception e) {
@@ -96,7 +98,7 @@ public class HeadBrowser implements ClientModInitializer {
     public static void getItem(ItemStack item) {
         LocalPlayer player = CLIENT.player;
         if(player == null) return;
-        if(KeyBindings.isKeyPressed(GLFW.GLFW_KEY_LEFT_ALT)) CLIENT.gui.setScreen(new BrowserChildCreativeInventoryScreen(CLIENT, CLIENT.gui.screen()));
+        if(InputConstants.isKeyDown(InputConstants.MOD_ALT)) CLIENT.gui.setScreen(new BrowserChildCreativeInventoryScreen(CLIENT, CLIENT.gui.screen()));
         else CLIENT.gui.setScreen(new InventoryScreen(player));
         player.containerMenu.setCarried(item);
 
@@ -109,10 +111,11 @@ public class HeadBrowser implements ClientModInitializer {
         }
     }
 
+    @SuppressWarnings("SuspiciousNameCombination")
     public static Button createBrowseButton() {
-        return SpriteIconButton.builder(Component.empty(), _ -> BrowseScreen.open(CLIENT), true)
-                .sprite(Identifier.fromNamespaceAndPath(MOD_ID, "icon/browse"), SQUARE_BUTTON_SIDE_LENGTH, SQUARE_BUTTON_SIDE_LENGTH)
-                .size(SQUARE_BUTTON_SIDE_LENGTH, SQUARE_BUTTON_SIDE_LENGTH)
+        return SpriteIconButton.builder(Component.empty(), _ -> BrowseScreen.open(CLIENT, MinecraftHeadsAPI.HEADS), true)
+                .sprite(Identifier.fromNamespaceAndPath(MOD_ID, "icon/browse"), UIConstants.SLIM_BUTTON_WIDTH, UIConstants.SLIM_BUTTON_WIDTH)
+                .size(UIConstants.SLIM_BUTTON_WIDTH, UIConstants.SLIM_BUTTON_WIDTH)
                 .build();
     }
 }

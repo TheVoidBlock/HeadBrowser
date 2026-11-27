@@ -1,15 +1,15 @@
 package io.github.thevoidblock.headbrowser;
 
-import static io.github.thevoidblock.headbrowser.HeadBrowser.CONFIG;
 import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.HEADS;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
 public class Styler {
-    public static Component StyleHeadTooltip(String name, int categoryId, boolean favoritesActive) {
+    public static Tooltip StyleHeadTooltip(String name, int categoryId, boolean favoritesActive) {
         MutableComponent nameText = (MutableComponent) Component.nullToEmpty(name);
         nameText.setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW).withBold(true));
 
@@ -33,17 +33,17 @@ public class Styler {
         MutableComponent categoryInfoText = (MutableComponent) HEADS.getCategoryText(categoryId);
         categoryInfoText.setStyle(Style.EMPTY.withBold(false).withColor(ChatFormatting.DARK_GRAY));
 
-        MutableComponent tooltipText = Component.empty();
-        tooltipText.append(nameText);
+        MutableComponent text = Component.empty();
+        text.append(nameText);
 
-        if(CONFIG.tooltipHints()) {
-            tooltipText.append("\n");
-            tooltipText.append(hints);
-        }
+//        if(CONFIG.tooltipHints()) { TODO
+            text.append("\n");
+            text.append(hints);
+//        }
 
-        tooltipText.append("\n");
-        tooltipText.append(categoryInfoText);
+        text.append("\n");
+        text.append(categoryInfoText);
 
-        return tooltipText;
+        return Tooltip.create(text);
     }
 }

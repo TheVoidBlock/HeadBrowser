@@ -55,6 +55,8 @@
   "screen.headbrowser.browse.favorites": "Favorites",
   "screen.headbrowser.browse.browser": "Browser",
 
+  "screen.headbrowser.browse.search": "Search",
+
   "screen.headbrowser.alert.confirm": "Ok",
 
   "screen.headbrowser.error.title": "HeadBrowser encountered an issue. Please report this bug!",

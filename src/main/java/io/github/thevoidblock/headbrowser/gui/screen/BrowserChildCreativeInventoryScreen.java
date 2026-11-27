@@ -1,4 +1,4 @@
-package io.github.thevoidblock.headbrowser.gui;
+package io.github.thevoidblock.headbrowser.gui.screen;
 
 import java.util.Objects;
 import net.minecraft.client.Minecraft;

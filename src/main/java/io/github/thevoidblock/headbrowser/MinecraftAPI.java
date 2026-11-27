@@ -2,8 +2,6 @@ package io.github.thevoidblock.headbrowser;
 
 import com.google.gson.*;
 import com.mojang.authlib.GameProfile;
-import io.github.thevoidblock.headbrowser.gui.AlertScreen;
-import io.github.thevoidblock.headbrowser.gui.ChangingSkinScreen;
 import okhttp3.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,61 +22,61 @@ public class MinecraftAPI {
     public static final String QUERY_SKIN_API = "https://sessionserver.mojang.com/session/minecraft/profile/";
     public static final String QUERY_NAME_API = "https://api.mojang.com/minecraft/profile/lookup/name/";
 
-    public static void changeSkin(SKIN_VARIANT skinVariant, URL skinURL, Runnable onSuccess) {
-        CLIENT.gui.setScreen(new ChangingSkinScreen());
-
-        OkHttpClient client = new OkHttpClient();
-
-        JsonObject jsonBody = new JsonObject();
-        jsonBody.addProperty("variant", skinVariant.getSerializedName());
-        jsonBody.addProperty("url", skinURL.toString());
-
-        Request request = new Request.Builder()
-                .url(CHANGE_SKIN_API)
-                .post(RequestBody.create(jsonBody.toString(), MediaType.parse("application/json")))
-                .addHeader("Authorization", "Bearer " + CLIENT.getUser().getAccessToken())
-                .build();
-
-        client.newCall(request).enqueue(new Callback() {
-            @Override
-            public void onFailure(@NotNull Call call, @NotNull IOException e) {
-                CLIENT.execute(() -> CLIENT.gui.setScreen(new AlertScreen(Component.translatable("alert.headbrowser.skin-fail-network"))));
-            }
-
-            @Override
-            public void onResponse(@NotNull Call call, @NotNull Response response) {
-                int code = response.code();
-                if(code == 200) CLIENT.execute(onSuccess);
-                else CLIENT.execute(() -> CLIENT.gui.setScreen(new AlertScreen(
-                        code == 401 ? Component.translatable("alert.headbrowser.skin-fail-session") : Component.translatable("alert.headbrowser.skin-fail-code", code)
-                )));
-            }
-        });
-    }
-
-    public static CompletableFuture<Skin> downloadSkin(String name) {
-        if(!name.matches("^\\w{1,16}$")) return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid username"));
-        return getUuid(name).thenComposeAsync(gameProfile -> CompletableFuture.supplyAsync(() -> {
-            OkHttpClient client = new OkHttpClient();
-
-            Request request = new Request.Builder()
-                    .url(QUERY_SKIN_API + gameProfile.id().toString().replace("-", ""))
-                    .get()
-                    .build();
-
-            try(Response response = client.newCall(request).execute()) {
-                if(!response.isSuccessful()) throw new Exception();
-                JsonObject textures = null;
-                for(JsonElement element : JsonParser.parseString(response.body().string()).getAsJsonObject().get("properties").getAsJsonArray()) {
-                    if(element.getAsJsonObject().get("name").getAsString().equals("textures")) textures = element.getAsJsonObject();
-                }
-                return new Skin(Objects.requireNonNull(textures).get("value").getAsString(), gameProfile);
-            } catch (Exception e) {
-                LOGGER.warn("Skin not found for {} ({})", name, gameProfile);
-                throw new CompletionException(e);
-            }
-        }));
-    }
+//    public static void changeSkin(SKIN_VARIANT skinVariant, URL skinURL, Runnable onSuccess) {
+//        CLIENT.gui.setScreen(new ChangingSkinScreen());
+//
+//        OkHttpClient client = new OkHttpClient();
+//
+//        JsonObject jsonBody = new JsonObject();
+//        jsonBody.addProperty("variant", skinVariant.getSerializedName());
+//        jsonBody.addProperty("url", skinURL.toString());
+//
+//        Request request = new Request.Builder()
+//                .url(CHANGE_SKIN_API)
+//                .post(RequestBody.create(jsonBody.toString(), MediaType.parse("application/json")))
+//                .addHeader("Authorization", "Bearer " + CLIENT.getUser().getAccessToken())
+//                .build();
+//
+//        client.newCall(request).enqueue(new Callback() {
+//            @Override
+//            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+//                CLIENT.execute(() -> CLIENT.gui.setScreen(new AlertScreen(Component.translatable("alert.headbrowser.skin-fail-network"))));
+//            }
+//
+//            @Override
+//            public void onResponse(@NotNull Call call, @NotNull Response response) {
+//                int code = response.code();
+//                if(code == 200) CLIENT.execute(onSuccess);
+//                else CLIENT.execute(() -> CLIENT.gui.setScreen(new AlertScreen(
+//                        code == 401 ? Component.translatable("alert.headbrowser.skin-fail-session") : Component.translatable("alert.headbrowser.skin-fail-code", code)
+//                )));
+//            }
+//        });
+//    }
+//
+//    public static CompletableFuture<Skin> downloadSkin(String name) {
+//        if(!name.matches("^\\w{1,16}$")) return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid username"));
+//        return getUuid(name).thenComposeAsync(gameProfile -> CompletableFuture.supplyAsync(() -> {
+//            OkHttpClient client = new OkHttpClient();
+//
+//            Request request = new Request.Builder()
+//                    .url(QUERY_SKIN_API + gameProfile.id().toString().replace("-", ""))
+//                    .get()
+//                    .build();
+//
+//            try(Response response = client.newCall(request).execute()) {
+//                if(!response.isSuccessful()) throw new Exception();
+//                JsonObject textures = null;
+//                for(JsonElement element : JsonParser.parseString(response.body().string()).getAsJsonObject().get("properties").getAsJsonArray()) {
+//                    if(element.getAsJsonObject().get("name").getAsString().equals("textures")) textures = element.getAsJsonObject();
+//                }
+//                return new Skin(Objects.requireNonNull(textures).get("value").getAsString(), gameProfile);
+//            } catch (Exception e) {
+//                LOGGER.warn("Skin not found for {} ({})", name, gameProfile);
+//                throw new CompletionException(e);
+//            }
+//        }));
+//    } TODO
 
     public record Skin(String value, GameProfile gameProfile) {}
 
