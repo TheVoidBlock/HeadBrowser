@@ -37,10 +37,10 @@ import static java.lang.String.format;
 public class HeadBrowser implements ClientModInitializer {
     public static final String MOD_ID = "headbrowser";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-    public static final Minecraft CLIENT = Minecraft.getInstance();
+    public static final Minecraft MINECRAFT = Minecraft.getInstance();
     public static final String ISSUES_URL = "https://github.com/TheVoidBlock/HeadBrowser/issues/new";
 //    public static final io.github.thevoidblock.headbrowser.HeadBrowserConfig CONFIG = io.github.thevoidblock.headbrowser.HeadBrowserConfig.createAndLoad(); TODO
-    public static final File MOD_FOLDER = new File(CLIENT.gameDirectory, MOD_ID);
+    public static final File MOD_FOLDER = new File(MINECRAFT.gameDirectory, MOD_ID);
 
     @Override
     public void onInitializeClient() {
@@ -73,13 +73,13 @@ public class HeadBrowser implements ClientModInitializer {
     }
 
     public static CompletableFuture<Optional<WorldCreationContext>> loadResources() {
-        PackRepository vanillaOnlyPackRepository = new PackRepository(new ServerPacksSource(CLIENT.directoryValidator()));
+        PackRepository vanillaOnlyPackRepository = new PackRepository(new ServerPacksSource(MINECRAFT.directoryValidator()));
         WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(vanillaOnlyPackRepository, WorldDataConfiguration.DEFAULT, false, true);
         WorldLoader.InitConfig loadConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, LevelBasedPermissionSet.GAMEMASTER);
         return WorldLoader.load(loadConfig, (context) -> new WorldLoader.DataLoadOutput<>(Optional.empty(), context.datapackDimensions()), (resources, _, _, _) -> {
             resources.close();
             return Optional.empty();
-        }, Util.backgroundExecutor(), CLIENT);
+        }, Util.backgroundExecutor(), MINECRAFT);
     }
 
     private static void presentError(String message, String error) {
@@ -88,7 +88,7 @@ public class HeadBrowser implements ClientModInitializer {
 
     public static void error(String message, Exception e) {
         LOGGER.error(message, e);
-        if(CLIENT.isGameLoadFinished()) presentError(message, e.toString());
+        if(MINECRAFT.isGameLoadFinished()) presentError(message, e.toString());
     }
 
     public static boolean canGetHeadItem(Player player) {
@@ -96,14 +96,14 @@ public class HeadBrowser implements ClientModInitializer {
     }
 
     public static void getItem(ItemStack item) {
-        LocalPlayer player = CLIENT.player;
+        LocalPlayer player = MINECRAFT.player;
         if(player == null) return;
-        if(InputConstants.isKeyDown(InputConstants.MOD_ALT)) CLIENT.gui.setScreen(new BrowserChildCreativeInventoryScreen(CLIENT, CLIENT.gui.screen()));
-        else CLIENT.gui.setScreen(new InventoryScreen(player));
+        if(InputConstants.isKeyDown(InputConstants.MOD_ALT)) MINECRAFT.gui.setScreen(new BrowserChildCreativeInventoryScreen(MINECRAFT, MINECRAFT.gui.screen()));
+        else MINECRAFT.gui.setScreen(new InventoryScreen(player));
         player.containerMenu.setCarried(item);
 
-        if(CLIENT.hasSingleplayerServer()) {
-            MinecraftServer server = CLIENT.getSingleplayerServer();
+        if(MINECRAFT.hasSingleplayerServer()) {
+            MinecraftServer server = MINECRAFT.getSingleplayerServer();
             assert server != null;
             ServerPlayer serverPlayer = server.getPlayerList().getPlayer(player.getUUID());
             assert serverPlayer != null;
@@ -112,7 +112,7 @@ public class HeadBrowser implements ClientModInitializer {
     }
 
     public static Button createBrowseButton() {
-        return SpriteIconButton.builder(Component.empty(), _ -> BrowseScreen.open(CLIENT, MinecraftHeadsAPI.HEADS), true)
+        return SpriteIconButton.builder(Component.empty(), _ -> BrowseScreen.open(MINECRAFT, MinecraftHeadsAPI.HEADS), true)
                 .sprite(Identifier.fromNamespaceAndPath(MOD_ID, "headbrowser"), UIConstants.DEFAULT_SIZE, UIConstants.DEFAULT_SIZE)
                 .size(UIConstants.DEFAULT_SIZE, UIConstants.DEFAULT_SIZE)
                 .build();

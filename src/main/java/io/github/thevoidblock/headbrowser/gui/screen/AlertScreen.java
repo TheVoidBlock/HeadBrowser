@@ -12,7 +12,7 @@ import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.UNKNOWN_SIZE;
 public class AlertScreen extends AbstractChildScreen {
     private static final int PADDING = 25;
     private static final int SPACING = 10;
-    private static final int MAX_WIDTH = 200;
+    private static final int MAX_WIDTH = 250;
 
     public AlertScreen(Component message, Screen parent) {
         super(message, parent);

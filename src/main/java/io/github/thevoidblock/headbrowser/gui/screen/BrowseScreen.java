@@ -304,6 +304,8 @@ public class BrowseScreen extends AbstractChildScreen {
     private void onHeadClicked(InputWithModifiers input, MinecraftHeadsAPI.Head head) {
         if(input.input() == InputConstants.MOUSE_BUTTON_RIGHT) {
             minecraft.gui.setScreen(new HeadInfoScreen(head, this, this.heads));
+        } if(input.input() == InputConstants.MOUSE_BUTTON_MIDDLE) {
+            this.confirmSkinChange(head);
         } else {
             getHead(head);
         }
@@ -318,5 +320,9 @@ public class BrowseScreen extends AbstractChildScreen {
 
         minecraft.gui.setScreen(new BrowserChildCreativeInventoryScreen(minecraft, this));
         player.containerMenu.setCarried(head.toItem());
+    }
+
+    private void confirmSkinChange(MinecraftHeadsAPI.Head head) {
+        this.minecraft.gui.setScreen(new ConfirmScreen(Component.translatable("confirm.headbrowser.equip-skin", head.name()), this, () -> MinecraftAPI.changeSkin(head, this, this.minecraft)));
     }
 }

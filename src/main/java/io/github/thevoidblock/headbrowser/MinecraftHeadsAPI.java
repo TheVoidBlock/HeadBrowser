@@ -184,6 +184,16 @@ public class MinecraftHeadsAPI {
             head.set(DataComponents.LORE, new ItemLore(Collections.singletonList(Component.literal("Head Browser by TheVoidBlock").withStyle(ChatFormatting.DARK_GRAY))));
             return head;
         }
+
+        public String getUrl() {
+            String skinValue = this.value();
+            byte[] skinValueDecodedBytes = Base64.getDecoder().decode(skinValue);
+            String skinValueDecoded = new String(skinValueDecodedBytes, StandardCharsets.UTF_8);
+            return GSON.fromJson(skinValueDecoded, JsonObject.class)
+                    .get("textures").getAsJsonObject()
+                    .get("SKIN").getAsJsonObject()
+                    .get("url").getAsJsonPrimitive().getAsString();
+        }
     }
 
     public static class Heads {

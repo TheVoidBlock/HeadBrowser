@@ -1,8 +1,10 @@
 {
   "alert.headbrowser.skin-equip": "Equip %s as a skin! Relog to apply.",
-  "alert.headbrowser.skin-fail-network": "Failed to change skin (Network unreachable)",
+  "alert.headbrowser.skin-fail-network": "Failed to change skin (Mojang API unreachable)",
   "alert.headbrowser.skin-fail-session": "Failed to change skin (Invalid session)",
   "alert.headbrowser.skin-fail-code": "Failed to change skin (code: %s)",
+  "alert.headbrowser.skin-fail-download": "Failed to change skin (Failed to download skin)",
+  "alert.headbrowser.skin-fail-exception": "Failed to change skin: %s",
 
   "tooltip.headbrowser.head.get-head-option": "Get head",
   "tooltip.headbrowser.head.equip-as-skin-option": "Equip head as skin",
