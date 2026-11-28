@@ -1,67 +1,89 @@
-//package io.github.thevoidblock.headbrowser.gui;
-//
-//import io.github.thevoidblock.headbrowser.MinecraftHeadsAPI;
-//import io.wispforest.owo.ui.base.BaseUIModelScreen;
-//import io.wispforest.owo.ui.component.*;
-//import io.wispforest.owo.ui.container.UIContainers;
-//import io.wispforest.owo.ui.container.FlowLayout;
-//import io.wispforest.owo.ui.core.Insets;
-//import io.wispforest.owo.ui.core.Sizing;
-//import io.wispforest.owo.ui.core.VerticalAlignment;
-//import net.minecraft.network.chat.Component;
-//import net.minecraft.resources.Identifier;
-//
-//import static io.github.thevoidblock.headbrowser.HeadBrowser.MOD_ID;
-//import static java.lang.String.format;
-//
-//public class HeadInfoScreen extends ChildBaseUIModelScreen<FlowLayout> {
-//    public static final String SCREEN_ID = "head_info_screen";
-//    private static final int FIELD_WIDTH = 150;
-//    private static final int FIELD_MARGIN = 5;
-//    private static final int FIELD_LABEL_OFFSET = 1;
-//
-//    private final MinecraftHeadsAPI.Head head;
-//
-//    public HeadInfoScreen(MinecraftHeadsAPI.Head head) {
-//        super(FlowLayout.class, BaseUIModelScreen.DataSource.asset(Identifier.fromNamespaceAndPath(MOD_ID, SCREEN_ID)));
-//        this.head = head;
-//    }
-//
-//    @Override
-//    protected void build(FlowLayout rootComponent) {
-//        ItemComponent headItem = rootComponent.childById(ItemComponent.class, "head-item");
-//        headItem.stack(head.toItem());
-//
-//        LabelComponent headLabel = rootComponent.childById(LabelComponent.class, "head-label");
-//        headLabel.text(Component.literal(head.name()));
-//
-//        ButtonComponent confirmButton = rootComponent.childById(ButtonComponent.class, "confirm");
-//        confirmButton.onPress(_ -> this.onClose());
-//
-//        FlowLayout fields = rootComponent.childById(FlowLayout.class, "fields");
-//        addField(fields, "name", head.name());
-//        addField(fields, "value", head.value());
-//        addField(fields, "category", MinecraftHeadsAPI.HEADS.getCategoryText(head.category()).getString());
-//        addField(fields, "category-id", String.valueOf(head.category()));
-//    }
-//
-//    private void addField(FlowLayout fields, String field, String value) {
-//        LabelComponent fieldLabel = UIComponents.label(Component.translatableWithFallback(format("screen.%s.head-info.%s", MOD_ID, field), field));
-//        fieldLabel.margins(Insets.left(FIELD_LABEL_OFFSET));
-//
-//        FlowLayout valueLayout = UIContainers.horizontalFlow(Sizing.content(), Sizing.content());
-//        valueLayout.verticalAlignment(VerticalAlignment.CENTER);
-//        valueLayout.margins(Insets.bottom(FIELD_MARGIN));
-//
-//        TextBoxComponent valueTextBox = UIComponents.textBox(Sizing.fixed(FIELD_WIDTH)).text(value);
-//        valueTextBox.active = false;
-//
-//        ButtonComponent copyButton = UIComponents.button(Component.translatable(format("screen.%s.head-info.copy", MOD_ID)), _ -> this.minecraft.keyboardHandler.setClipboard(value));
-//
-//        valueLayout.child(valueTextBox);
-//        valueLayout.child(copyButton);
-//
-//        fields.child(fieldLabel);
-//        fields.child(valueLayout);
-//    }
-//} TODO
+package io.github.thevoidblock.headbrowser.gui.screen;
+
+import io.github.thevoidblock.headbrowser.MinecraftHeadsAPI;
+import io.github.thevoidblock.headbrowser.gui.util.UIHelper;
+import io.github.thevoidblock.headbrowser.gui.renderer.LayoutRenderer;
+import io.github.thevoidblock.headbrowser.gui.widget.InformationBox;
+import io.github.thevoidblock.headbrowser.gui.widget.LabeledItemWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.BORDER_PADDING;
+import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.NO_PARENT_SIZE;
+
+public class HeadInfoScreen extends AbstractChildScreen {
+    private static final Component TITLE = Component.translatable("screen.headbrowser.head-info.title");
+    private static final Component COPY_TEXT = Component.translatable("screen.headbrowser.head-info.copy");
+    private static final int TITLE_LABEL_VERTICAL_OFFSET = 1;
+    private static final int COPY_BUTTON_WIDTH = 40;
+    private static final int SPACING = 5;
+
+    private final MinecraftHeadsAPI.Head head;
+    private final MinecraftHeadsAPI.Heads heads;
+
+    public HeadInfoScreen(MinecraftHeadsAPI.Head head, Screen parent, MinecraftHeadsAPI.Heads heads) {
+        super(TITLE, parent);
+        this.head = head;
+        this.heads = heads;
+    }
+
+    @Override
+    protected void init() {
+        LinearLayout root = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
+        root.spacing(SPACING);
+        this.addRenderableOnly(new LayoutRenderer(root, BORDER_PADDING + SPACING));
+
+        root.addChild(buildHeader(NO_PARENT_SIZE));
+        root.addChild(buildBody());
+        root.addChild(buildFooter(NO_PARENT_SIZE));
+
+        root.arrangeElements();
+        int rootWidth = root.getWidth();
+
+        root.removeChildren();
+        root.addChild(buildHeader(rootWidth));
+        root.addChild(buildBody());
+        root.addChild(buildFooter(rootWidth));
+
+        UIHelper.renderLayout(root, this, this::addRenderableWidget);
+    }
+
+    private LinearLayout buildHeader(int parentWidth) {
+        return UIHelper.centerElement(parentWidth, new LabeledItemWidget(Component.literal(head.name()), this.minecraft.font, this.head.toItem(), TITLE_LABEL_VERTICAL_OFFSET));
+    }
+
+    private LinearLayout buildBody() {
+        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
+        layout.spacing(SPACING);
+
+        layout.addChild(getField("name", this.head.name()));
+        layout.addChild(getField("texture", this.head.value()));
+        layout.addChild(getField("category", this.heads.getCategoryText(head.category()).getString()));
+        layout.addChild(getField("category-id", String.valueOf(this.head.category())));
+
+        return layout;
+    }
+
+    private LinearLayout getField(String field, String value) {
+        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
+
+        Component labelText = Component.translatableWithFallback("screen.headbrowser.head-info." + field, field);
+        layout.addChild(new StringWidget(labelText, this.minecraft.font));
+
+        LinearLayout valueAndCopy = new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL);
+        valueAndCopy.addChild(new InformationBox(this.minecraft.font, labelText, value));
+        valueAndCopy.addChild(Button.builder(COPY_TEXT, _ -> this.minecraft.keyboardHandler.setClipboard(value)).width(COPY_BUTTON_WIDTH).build());
+
+        layout.addChild(valueAndCopy);
+
+        return layout;
+    }
+
+    private LinearLayout buildFooter(int parentWidth) {
+        return UIHelper.closeButton(parentWidth, this.parent, this.minecraft);
+    }
+}

@@ -1,8 +1,7 @@
 package io.github.thevoidblock.headbrowser.gui.widget;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import io.github.thevoidblock.headbrowser.HeadBrowser;
-import io.github.thevoidblock.headbrowser.gui.UIConstants;
+import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.InputWithModifiers;
@@ -13,9 +12,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.NonNull;
 
+import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.ITEM_SIZE;
+
 public class ItemSlotButton extends Button {
-    private static final int ITEM_SIZE = 16;
-    private static final int SLOT_SIZE = 16;
+    private static final int SLOT_SIZE = ITEM_SIZE;
     private static final int SLOT_ITEM_SIZE_DIFF = SLOT_SIZE - ITEM_SIZE;
     private static final int HIGHLIGHT_COLOR = 0x80FFFFFF;
     private static final int HIGHLIGHT_PADDING = 1;
@@ -38,6 +38,11 @@ public class ItemSlotButton extends Button {
         ItemSlotButton spacer = new ItemSlotButton(0, 0, Items.AIR.getDefaultInstance(), (_, _) -> {});
         spacer.active = false;
         return spacer;
+    }
+
+    @Override
+    public boolean isHovered() {
+        return super.isHovered() && this.active;
     }
 
     @Override

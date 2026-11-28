@@ -1,6 +1,6 @@
 package io.github.thevoidblock.headbrowser.gui.renderer;
 
-import io.github.thevoidblock.headbrowser.gui.UIConstants;
+import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.layouts.Layout;

@@ -55,7 +55,7 @@
 
   "screen.headbrowser.browse.search": "Search",
 
-  "screen.headbrowser.alert.confirm": "Ok",
+  "ui.headbrowser.close": "Close",
 
   "screen.headbrowser.error.title": "HeadBrowser encountered an issue. Please report this bug!",
   "screen.headbrowser.error.copy": "Copy to clipboard",
@@ -66,9 +66,10 @@
 
   "screen.headbrowser.downloading.title": "Downloading heads...",
 
+  "screen.headbrowser.head-info.title": "Head Info",
   "screen.headbrowser.head-info.copy": "Copy",
   "screen.headbrowser.head-info.name": "Name",
-  "screen.headbrowser.head-info.value": "Value",
+  "screen.headbrowser.head-info.texture": "Texture",
   "screen.headbrowser.head-info.category": "Category",
   "screen.headbrowser.head-info.category-id": "Category ID",
 

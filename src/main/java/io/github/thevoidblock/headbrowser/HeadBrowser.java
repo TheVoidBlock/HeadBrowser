@@ -1,7 +1,7 @@
 package io.github.thevoidblock.headbrowser;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import io.github.thevoidblock.headbrowser.gui.UIConstants;
+import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
 import io.github.thevoidblock.headbrowser.gui.screen.BrowseScreen;
 import io.github.thevoidblock.headbrowser.gui.screen.BrowserChildCreativeInventoryScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -24,7 +24,6 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.WorldDataConfiguration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

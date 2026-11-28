@@ -40,7 +40,7 @@ public class MinecraftHeadsAPI {
 
     public static int STEPS = 0, COMPLETED = 0;
 
-    public static HEADS HEADS = new HEADS();
+    public static Heads HEADS = new Heads();
 
     private static boolean downloadDatabase() throws IOException, IllegalStateException {
         LOGGER.info("Starting Head database download...");
@@ -143,7 +143,7 @@ public class MinecraftHeadsAPI {
     public static boolean readHeads() {
         LOGGER.info("Reading heads cache at {}", HEADS_FILE.getPath());
         try {
-            MinecraftHeadsAPI.HEADS readHeads = GSON.fromJson(Files.readString(HEADS_FILE.toPath()), MinecraftHeadsAPI.HEADS.class);
+            Heads readHeads = GSON.fromJson(Files.readString(HEADS_FILE.toPath()), Heads.class);
             if(readHeads == null) return false;
             HEADS = readHeads;
             LOGGER.info("Read heads cache successfully!");
@@ -184,7 +184,7 @@ public class MinecraftHeadsAPI {
         }
     }
 
-    public static class HEADS {
+    public static class Heads {
         public List<Head> data = new ArrayList<>();
         public long downloadTime;
         public Map<Integer, String> categories = new HashMap<>();

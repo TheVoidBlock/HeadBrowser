@@ -4,7 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.thevoidblock.headbrowser.*;
-import io.github.thevoidblock.headbrowser.gui.UIConstants;
+import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
+import io.github.thevoidblock.headbrowser.gui.util.UIHelper;
 import io.github.thevoidblock.headbrowser.gui.renderer.LayoutRenderer;
 import io.github.thevoidblock.headbrowser.gui.widget.ItemSlotButton;
 import io.github.thevoidblock.headbrowser.gui.widget.ScalableCheckbox;
@@ -24,6 +25,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.HEADS;
+import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.Heads;
+import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.BORDER_PADDING;
+import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.NO_PARENT_SIZE;
 
 public class BrowseScreen extends Screen {
     private static final Component TITLE = Component.translatable("screen.headbrowser.browse.title");
@@ -33,14 +37,13 @@ public class BrowseScreen extends Screen {
     private static final int HEADS_PER_PAGE = HEAD_GRID_ROWS * HEAD_GRID_COLUMNS;
     private static final int CHECKBOX_SIZE = 13;
     private static final int SPACING = 11;
-    private static final int BORDER_PADDING = 4;
     private static final int SURROUNDING_PAGE_BUTTONS = 1;
     private static final int PAGE_BUTTON_PADDING = 4;
     private static final int PAGE_BUTTON_GAP = 5;
 
     private final static Gson GSON = new GsonBuilder().create();
 
-    private final MinecraftHeadsAPI.HEADS heads;
+    private final Heads heads;
     private List<MinecraftHeadsAPI.Head> filteredHeads;
     private final Map<Integer, Boolean> enabledCategories = new HashMap<>();
     private int page = 0;
@@ -48,7 +51,7 @@ public class BrowseScreen extends Screen {
     private Button searchButton = null;
     private SearchBox searchBox = null;
 
-    public BrowseScreen(MinecraftHeadsAPI.HEADS heads) {
+    public BrowseScreen(Heads heads) {
         super(TITLE);
 
         this.heads = heads;
@@ -57,7 +60,7 @@ public class BrowseScreen extends Screen {
         resetFilterHeads();
     }
 
-    private static void openInternal(Minecraft client, MinecraftHeadsAPI.HEADS heads) {
+    private static void openInternal(Minecraft client, MinecraftHeadsAPI.Heads heads) {
         if(HEADS.data.isEmpty()) {
 //            client.gui.setScreen(new DownloadingScreen()); TODO
             return;
@@ -66,7 +69,7 @@ public class BrowseScreen extends Screen {
         client.gui.setScreen(new BrowseScreen(heads));
     }
 
-    public static void open(Minecraft client, MinecraftHeadsAPI.HEADS heads) {
+    public static void open(Minecraft client, Heads heads) {
         if(HeadBrowser.componentsBound()) {
             BrowseScreen.openInternal(client, heads);
         } else {
@@ -78,42 +81,30 @@ public class BrowseScreen extends Screen {
     @Override
     public void init() {
         LinearLayout root = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
+        root.spacing(SPACING);
         this.addRenderableOnly(new LayoutRenderer(root, SPACING));
 
         LinearLayout body = buildBody();
-        LinearLayout footer = buildFooter(-1);
 
+        root.addChild(buildHeader(NO_PARENT_SIZE));
         root.addChild(body);
-        root.addChild(footer);
-
-        root.spacing(SPACING);
+        root.addChild(buildFooter(NO_PARENT_SIZE));
 
         root.arrangeElements();
+        int rootWidth = root.getWidth();
 
         root.removeChildren();
-        root.addChild(buildHeader(root.getWidth()));
+        root.addChild(buildHeader(rootWidth));
         root.addChild(body);
-        root.addChild(buildFooter(root.getWidth()));
+        root.addChild(buildFooter(rootWidth));
 
-        root.arrangeElements();
-
-        root.setX((this.width - root.getWidth()) / 2);
-        root.setY((this.height - root.getHeight()) / 2);
-
-        root.visitWidgets(this::addRenderableWidget);
+        UIHelper.renderLayout(root, this, this::addRenderableWidget);
 
         this.setInitialFocus(this.searchBox);
     }
 
     private LinearLayout buildHeader(int parentWidth) {
-        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL);
-
-        StringWidget title = new StringWidget(TITLE, minecraft.font);
-
-        layout.addChild(SpacerElement.width((parentWidth - title.getWidth()) / 2));
-        layout.addChild(title);
-
-        return layout;
+        return UIHelper.centerElement(parentWidth, new StringWidget(TITLE, minecraft.font));
     }
 
     private GridLayout buildHeadGrid() {
@@ -181,7 +172,7 @@ public class BrowseScreen extends Screen {
 
         heads.categories.keySet().forEach(id -> {
             layout.addChild(new ScalableCheckbox(heads.getCategoryText(id), minecraft.font, CHECKBOX_SIZE, enabledCategories.get(id), (checkbox, input) -> {
-                if(input.hasAltDown()) {
+                if(input.hasAltDown() || input.hasShiftDown() || input.hasControlDown()) {
                     this.enabledCategories.replaceAll((key, enabled) -> Objects.equals(key, id) == enabled);
                 } else {
                     this.enabledCategories.put(id, !checkbox.isChecked());
@@ -208,18 +199,14 @@ public class BrowseScreen extends Screen {
     }
 
     private LinearLayout buildFooter(int parentWidth) {
-        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL);
         LinearLayout pageButtons = buildPageButtons();
         pageButtons.arrangeElements();
-
-        layout.addChild(SpacerElement.width((parentWidth - pageButtons.getWidth()) / 2));
-        layout.addChild(pageButtons);
 
         if(parentWidth != -1) {
             this.addRenderableOnly(new LayoutRenderer(pageButtons, BORDER_PADDING));
         }
 
-        return layout;
+        return UIHelper.centerElement(parentWidth, pageButtons);
     }
 
     private LinearLayout buildPageButtons() {
@@ -311,14 +298,14 @@ public class BrowseScreen extends Screen {
 
     private ItemSlotButton getHeadButton(MinecraftHeadsAPI.Head head) {
         ItemStack stack = head.toItem();
-        ItemSlotButton button = new ItemSlotButton(stack, (_, input) -> onHeadClicked(input, stack, head));
+        ItemSlotButton button = new ItemSlotButton(stack, (_, input) -> onHeadClicked(input, head));
         button.setTooltip(Styler.StyleHeadTooltip(head.name(), head.category(), false));
         return button;
     }
 
-    private void onHeadClicked(InputWithModifiers input, ItemStack stack, MinecraftHeadsAPI.Head head) {
+    private void onHeadClicked(InputWithModifiers input, MinecraftHeadsAPI.Head head) {
         if(input.input() == InputConstants.MOUSE_BUTTON_RIGHT) {
-
+            minecraft.gui.setScreen(new HeadInfoScreen(head, this, this.heads));
         } else {
             getHead(head);
         }
