@@ -1,6 +1,6 @@
 package io.github.thevoidblock.headbrowser.gui.screen;
 
-import io.github.thevoidblock.headbrowser.MinecraftHeadsAPI;
+import io.github.thevoidblock.headbrowser.api.MinecraftHeadsAPI;
 import io.github.thevoidblock.headbrowser.gui.renderer.LayoutRenderer;
 import io.github.thevoidblock.headbrowser.gui.util.UIHelper;
 import io.github.thevoidblock.headbrowser.gui.widget.ProgressBarWidget;
@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.function.BiFunction;
 
-import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.*;
+import static io.github.thevoidblock.headbrowser.api.MinecraftHeadsAPI.*;
 import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.BORDER_PADDING;
 import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.UNKNOWN_SIZE;
 

@@ -1,4 +1,4 @@
-package io.github.thevoidblock.headbrowser;
+package io.github.thevoidblock.headbrowser.api;
 
 import com.google.gson.*;
 import com.mojang.authlib.GameProfile;

@@ -1,11 +1,17 @@
 package io.github.thevoidblock.headbrowser;
 
+import io.github.thevoidblock.headbrowser.api.MinecraftHeadsAPI;
+import io.github.thevoidblock.headbrowser.config.ModConfig;
 import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
 import io.github.thevoidblock.headbrowser.gui.screen.BrowseScreen;
+import me.shedaniel.autoconfig.AutoConfig;
+import me.shedaniel.autoconfig.AutoConfigClient;
+import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -30,24 +36,28 @@ public class HeadBrowser implements ClientModInitializer {
     public static final String MOD_ID = "headbrowser";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final Minecraft MINECRAFT = Minecraft.getInstance();
-    public static final String ISSUES_URL = "https://github.com/TheVoidBlock/HeadBrowser/issues/new";
-//    public static final io.github.thevoidblock.headbrowser.HeadBrowserConfig CONFIG = io.github.thevoidblock.headbrowser.HeadBrowserConfig.createAndLoad(); TODO
     public static final File MOD_FOLDER = new File(MINECRAFT.gameDirectory, MOD_ID);
 
     @Override
     public void onInitializeClient() {
-//        if(CONFIG.modEnabled()) { TODO: Read config
-            if(!MinecraftHeadsAPI.readHeads()) {
-                MinecraftHeadsAPI.downloadAndSaveHeads();
-            }
-//            } else if(currentTimeMillis() - MinecraftHeadsAPI.HEADS.downloadTime > CONFIG.cacheExpirationTime() * 1000L) {
-//                LOGGER.info("Heads cache expired. Downloading new heads");
-//                MinecraftHeadsAPI.downloadAndSaveHeads();
-//            }
-//        }
+        AutoConfig.register(ModConfig.class, GsonConfigSerializer::new);
+
+        if(!MinecraftHeadsAPI.readHeads()) {
+            MinecraftHeadsAPI.downloadAndSaveHeads();
+        } else if(System.currentTimeMillis() - MinecraftHeadsAPI.HEADS.downloadTime > config().cacheExpirationTime * 1000L) {
+            LOGGER.info("Heads cache expired. Downloading new heads");
+            MinecraftHeadsAPI.downloadAndSaveHeads();
+        }
 
         KeyBindings.registerBindFunctions();
-        ClientTickScheduler.register();
+    }
+
+    public static ModConfig config() {
+        return AutoConfig.getConfigHolder(ModConfig.class).getConfig();
+    }
+
+    public static Screen configScreen(Screen parent) {
+        return AutoConfigClient.getConfigScreen(ModConfig.class, parent).get();
     }
 
     public static Identifier id(String path) {

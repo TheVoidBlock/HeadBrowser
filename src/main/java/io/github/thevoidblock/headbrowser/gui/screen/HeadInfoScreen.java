@@ -1,6 +1,6 @@
 package io.github.thevoidblock.headbrowser.gui.screen;
 
-import io.github.thevoidblock.headbrowser.MinecraftHeadsAPI;
+import io.github.thevoidblock.headbrowser.api.MinecraftHeadsAPI;
 import io.github.thevoidblock.headbrowser.gui.util.UIHelper;
 import io.github.thevoidblock.headbrowser.gui.renderer.LayoutRenderer;
 import io.github.thevoidblock.headbrowser.gui.widget.InformationBox;

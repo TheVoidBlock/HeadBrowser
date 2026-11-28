@@ -18,6 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.client.gui.screens.TitleScreen;
 
+import static io.github.thevoidblock.headbrowser.HeadBrowser.config;
+
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin {
     @Shadow
@@ -27,23 +29,23 @@ public abstract class TitleScreenMixin {
     @Expression("numberOfButtons = ?")
     @Inject(method = "init", at = @At(value = "MIXINEXTRAS:EXPRESSION", shift = At.Shift.AFTER))
     private void updateNumberOfButtons(CallbackInfo ci, @Local(name = "numberOfButtons") LocalIntRef numberOfButtons) {
-//        if(CONFIG.modEnabled() && CONFIG.titleButton()) {
+        if(config().titleButton) {
             numberOfButtons.set(numberOfButtons.get() + 1);
-//        }
+        }
     }
 
     @WrapOperation(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/TitleScreen;getHorizontalPosition(III)I"))
     private int useNumberOfButtons(TitleScreen instance, int currentButton, int numberOfButtons, int buttonWidth, Operation<Integer> original, @Local(name = "numberOfButtons") int realNumberOfButtons) {
-//        if(CONFIG.modEnabled() && CONFIG.titleButton()) {
+        if(config().titleButton) {
             return original.call(instance, currentButton, realNumberOfButtons, buttonWidth);
-//        } else {
-//            return original.call(instance, currentButton, numberOfButtons, buttonWidth);
-//        }
+        } else {
+            return original.call(instance, currentButton, numberOfButtons, buttonWidth);
+        }
     }
 
     @Inject(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/SpriteIconButton;setPosition(II)V", ordinal = 1))
     private void addHeadBrowserButton(CallbackInfo ci,  @Local(name = "currentButton") LocalIntRef currentButton, @Local(name = "topPos") int topPos, @Local(name = "numberOfButtons") int numberOfButtons) {
-//        if(CONFIG.modEnabled() && CONFIG.titleButton()) {
+        if(config().titleButton) {
             currentButton.set(currentButton.get() + 1);
             Button headBrowserButton = HeadBrowser.createBrowseButton();
 
@@ -51,8 +53,6 @@ public abstract class TitleScreenMixin {
             Screens.getWidgets(self).add(headBrowserButton);
 
             headBrowserButton.setPosition(getHorizontalPosition(currentButton.get(), numberOfButtons, UIConstants.DEFAULT_SIZE), topPos);
-//        }
+        }
     }
 }
-
-// TODO: Check config options

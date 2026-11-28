@@ -16,6 +16,9 @@
   "entrypoints": {
     "client": [
       "io.github.thevoidblock.headbrowser.HeadBrowser"
+    ],
+    "modmenu": [
+      "io.github.thevoidblock.headbrowser.config.ModMenuIntegration"
     ]
   },
   "depends": {

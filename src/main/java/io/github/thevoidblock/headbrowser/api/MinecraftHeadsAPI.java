@@ -1,4 +1,4 @@
-package io.github.thevoidblock.headbrowser;
+package io.github.thevoidblock.headbrowser.api;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;

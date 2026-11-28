@@ -5,12 +5,15 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.thevoidblock.headbrowser.*;
+import io.github.thevoidblock.headbrowser.api.MinecraftAPI;
+import io.github.thevoidblock.headbrowser.api.MinecraftHeadsAPI;
 import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
 import io.github.thevoidblock.headbrowser.gui.util.UIHelper;
 import io.github.thevoidblock.headbrowser.gui.renderer.LayoutRenderer;
 import io.github.thevoidblock.headbrowser.gui.widget.ItemSlotButton;
 import io.github.thevoidblock.headbrowser.gui.widget.ScalableCheckbox;
 import io.github.thevoidblock.headbrowser.gui.widget.SearchBox;
+import io.github.thevoidblock.headbrowser.gui.widget.SettingsButton;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -32,8 +35,8 @@ import net.minecraft.world.item.ItemStack;
 
 import static io.github.thevoidblock.headbrowser.HeadBrowser.MOD_FOLDER;
 import static io.github.thevoidblock.headbrowser.HeadBrowser.LOGGER;
-import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.HEADS;
-import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.Heads;
+import static io.github.thevoidblock.headbrowser.api.MinecraftHeadsAPI.HEADS;
+import static io.github.thevoidblock.headbrowser.api.MinecraftHeadsAPI.Heads;
 import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.BORDER_PADDING;
 import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.HEADBROWSER_TITLE;
 import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.UNKNOWN_SIZE;
@@ -49,6 +52,7 @@ public class BrowseScreen extends AbstractChildScreen {
     private static final int PAGE_BUTTON_PADDING = 4;
     private static final int PAGE_BUTTON_GAP = 5;
     private static final int FAVORITES_BUTTON_WIDTH = 60;
+    private static final int SETTINGS_BUTTON_OFFSET = 2;
 
     private final Heads heads;
     private List<MinecraftHeadsAPI.Head> filteredHeads;
@@ -105,6 +109,8 @@ public class BrowseScreen extends AbstractChildScreen {
         root.addChild(buildFooter(rootWidth));
 
         UIHelper.renderLayout(root, this, this::addRenderableWidget);
+
+        this.addRenderableWidget(new SettingsButton(root.getX() + rootWidth - SettingsButton.SIZE + SETTINGS_BUTTON_OFFSET, root.getY() - SETTINGS_BUTTON_OFFSET, this, this.minecraft));
 
         this.setInitialFocus(this.searchBox);
     }
@@ -203,18 +209,16 @@ public class BrowseScreen extends AbstractChildScreen {
     private LinearLayout buildCategories(int parentWidth) {
         LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
 
-        heads.categories.keySet().forEach(id -> {
-            layout.addChild(new ScalableCheckbox(heads.getCategoryText(id), minecraft.font, CHECKBOX_SIZE, enabledCategories.get(id), (checkbox, input) -> {
-                if(input.hasAltDown() || input.hasShiftDown() || input.hasControlDown()) {
-                    this.enabledCategories.replaceAll((key, enabled) -> Objects.equals(key, id) == enabled);
-                } else {
-                    this.enabledCategories.put(id, !checkbox.isChecked());
-                }
+        heads.categories.keySet().forEach(id -> layout.addChild(new ScalableCheckbox(heads.getCategoryText(id), minecraft.font, CHECKBOX_SIZE, enabledCategories.get(id), (checkbox, input) -> {
+            if(input.hasAltDown() || input.hasShiftDown() || input.hasControlDown()) {
+                this.enabledCategories.replaceAll((key, enabled) -> Objects.equals(key, id) == enabled);
+            } else {
+                this.enabledCategories.put(id, !checkbox.isChecked());
+            }
 
-                this.filter();
-                this.rebuildWidgets();
-            }));
-        });
+            this.filter();
+            this.rebuildWidgets();
+        })));
 
         if(parentWidth != UNKNOWN_SIZE) {
             this.addRenderableOnly(new LayoutRenderer(layout, BORDER_PADDING));
@@ -367,7 +371,7 @@ public class BrowseScreen extends AbstractChildScreen {
     private ItemSlotButton getHeadButton(MinecraftHeadsAPI.Head head) {
         ItemStack stack = head.toItem();
         ItemSlotButton button = new ItemSlotButton(stack, (_, input) -> onHeadClicked(input, head));
-        button.setTooltip(Styler.StyleHeadTooltip(head.name(), head.category(), false));
+        button.setTooltip(Styler.StyleHeadTooltip(head.name(), head.category(), this.favoritesActive));
         return button;
     }
 

@@ -1,26 +1,25 @@
 {
   "alert.headbrowser.skin-equip": "%s をスキンとして装備しました！反映するには再ログインしてください",
-  "alert.headbrowser.skin-fail-network": "スキンの変更に失敗しました（ネットワークに接続できません）",
+  "alert.headbrowser.skin-fail-network": "スキンの変更に失敗しました（Mojang APIに接続できません）",
   "alert.headbrowser.skin-fail-session": "スキンの変更に失敗しました（無効なセッション）",
   "alert.headbrowser.skin-fail-code": "スキンの変更に失敗しました（エラーコード: %s）",
+  "alert.headbrowser.skin-fail-download": "スキンの変更に失敗しました（スキンのダウンロードに失敗しました）",
+  "alert.headbrowser.skin-fail-exception": "スキンの変更に失敗しました: %s",
 
   "tooltip.headbrowser.head.get-head-option": "ヘッドを入手",
-  "tooltip.headbrowser.head.get-multiple-option": "複数のヘッドを入手",
   "tooltip.headbrowser.head.equip-as-skin-option": "ヘッドをスキンとして装備",
   "tooltip.headbrowser.head.view-head-info-option": "ヘッドの情報を表示",
   "tooltip.headbrowser.head.add-to-favorites-option": "お気に入りに追加",
   "tooltip.headbrowser.head.remove-from-favorites-option": "お気に入りから削除",
 
   "tooltip.headbrowser.head.left-click-option": "左クリック - %s",
-  "tooltip.headbrowser.head.alt-left-click-option": "Alt + 左クリック - %s",
   "tooltip.headbrowser.head.middle-click-option": "中央クリック - %s",
   "tooltip.headbrowser.head.right-click-option": "右クリック - %s",
   "tooltip.headbrowser.head.shift-right-click-option": "Shift + 右クリック - %s",
 
-  "alert.headbrowser.download-failed": "ヘッドデータのダウンロードに失敗しました。インターネット接続を確認し、Minecraftを再起動してください。\n問題が解決しない場合は、Head BrowserのGitHubにバグ報告をお願いします",
+  "alert.headbrowser.download-failed": "ヘッドデータのダウンロードに失敗しました。インターネット接続を確認し、Minecraftを再起動してください。問題が解決しない場合は、Head BrowserのGitHubにバグ報告をお願いします。",
 
   "key.category.headbrowser.main": "Head Browser",
-  "screen.headbrowser.browse.title": "Head Browser",
   "key.headbrowser.browse": "Head Browserを開く",
 
   "confirm.headbrowser.open-issues": "GitHubのIssueを開く",
@@ -28,14 +27,14 @@
 
   "menu.headbrowser.wide-browse-button": "ヘッドを検索",
 
-  "text.config.headbrowser.option.modEnabled": "Modを有効にする",
-  "text.config.headbrowser.option.titleButton": "タイトルボタン",
-  "text.config.headbrowser.option.pauseButton": "一時停止ボタン",
-  "text.config.headbrowser.option.autoQuery": "入力中に自動検索",
-  "text.config.headbrowser.option.tooltipHints": "ヘッドのツールチップヒント",
+  "text.autoconfig.headbrowser.title": "Head Browser",
 
-  "text.config.headbrowser.section.advanced": "高度な設定",
-  "text.config.headbrowser.option.cacheExpirationTime": "ヘッドの一時保存データの保持期間 (秒)",
+  "text.autoconfig.headbrowser.option.titleButton": "タイトルボタン",
+  "text.autoconfig.headbrowser.option.pauseButton": "一時停止ボタン",
+  "text.autoconfig.headbrowser.option.autoQuery": "入力中に自動検索",
+  "text.autoconfig.headbrowser.option.tooltipHints": "ツールチップヒント",
+
+  "text.autoconfig.headbrowser.option.cacheExpirationTime": "ヘッドの一時保存データの保持期間 (秒)",
 
   "screen.headbrowser.browse.category.alphabet": "アルファベット",
   "screen.headbrowser.browse.category.animals": "動物",
@@ -53,7 +52,11 @@
   "screen.headbrowser.browse.favorites": "お気に入り",
   "screen.headbrowser.browse.browser": "ブラウザ",
 
-  "screen.headbrowser.alert.confirm": "OK",
+  "screen.headbrowser.browse.search": "検索",
+
+  "ui.headbrowser.close": "閉じる",
+  "ui.headbrowser.progress-bar": "進行状況バー",
+  "ui.headbrowser.title": "Head Browser",
 
   "screen.headbrowser.error.title": "Head Browserで問題が発生しました。バグ報告をお願いします！",
   "screen.headbrowser.error.copy": "クリップボードにコピー",
@@ -62,13 +65,16 @@
   "screen.headbrowser.confirm.confirm": "決定",
   "screen.headbrowser.confirm.cancel": "キャンセル",
 
-  "screen.headbrowser.downloading.title": "ヘッドをダウンロード中...",
+  "screen.headbrowser.downloading.message": "ヘッドをダウンロード中...",
 
+  "screen.headbrowser.head-info.title": "ヘッドの情報",
   "screen.headbrowser.head-info.copy": "コピー",
   "screen.headbrowser.head-info.name": "名前",
-  "screen.headbrowser.head-info.value": "値",
+  "screen.headbrowser.head-info.texture": "テクスチャ",
   "screen.headbrowser.head-info.category": "カテゴリ",
   "screen.headbrowser.head-info.category-id": "カテゴリID",
 
-  "screen.headbrowser.changing-skin": "スキンを変更中..."
+  "screen.headbrowser.changing-skin": "スキンを変更中...",
+
+  "screen.headbrowser.browse.loading-resources": "リソースを読み込み中..."
 }

@@ -1,7 +1,8 @@
 package io.github.thevoidblock.headbrowser;
 
 import static io.github.thevoidblock.headbrowser.HeadBrowser.MINECRAFT;
-import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.HEADS;
+import static io.github.thevoidblock.headbrowser.HeadBrowser.config;
+import static io.github.thevoidblock.headbrowser.api.MinecraftHeadsAPI.HEADS;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Tooltip;
@@ -35,10 +36,10 @@ public class Styler {
         MutableComponent text = Component.empty();
         text.append(nameText);
 
-//        if(CONFIG.tooltipHints()) { TODO
+        if(config().tooltipHints) {
             text.append("\n");
             text.append(hints);
-//        }
+        }
 
         text.append("\n");
         text.append(categoryInfoText);

@@ -1,5 +1,6 @@
 package io.github.thevoidblock.headbrowser;
 
+import io.github.thevoidblock.headbrowser.api.MinecraftHeadsAPI;
 import io.github.thevoidblock.headbrowser.gui.screen.BrowseScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;

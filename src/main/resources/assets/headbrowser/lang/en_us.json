@@ -27,16 +27,14 @@
 
   "menu.headbrowser.wide-browse-button": "Browse Heads",
 
-  "text.config.headbrowser.title": "Head Browser",
+  "text.autoconfig.headbrowser.title": "Head Browser",
 
-  "text.config.headbrowser.option.modEnabled": "Mod enabled",
-  "text.config.headbrowser.option.titleButton": "Title button",
-  "text.config.headbrowser.option.pauseButton": "Pause button",
-  "text.config.headbrowser.option.autoQuery": "Automatic Query",
-  "text.config.headbrowser.option.tooltipHints": "Tooltip Hints",
+  "text.autoconfig.headbrowser.option.titleButton": "Title button",
+  "text.autoconfig.headbrowser.option.pauseButton": "Pause button",
+  "text.autoconfig.headbrowser.option.autoQuery": "Automatic Query",
+  "text.autoconfig.headbrowser.option.tooltipHints": "Tooltip Hints",
 
-  "text.config.headbrowser.section.advanced": "Advanced",
-  "text.config.headbrowser.option.cacheExpirationTime": "Head cache expiration time (Seconds)",
+  "text.autoconfig.headbrowser.option.cacheExpirationTime": "Head cache expiration time (Seconds)",
 
   "screen.headbrowser.browse.category.alphabet": "Alphabet",
   "screen.headbrowser.browse.category.animals": "Animals",
