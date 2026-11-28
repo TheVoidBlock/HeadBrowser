@@ -32,6 +32,7 @@ import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.UNKNOWN_SIZE;
 
 public class BrowseScreen extends Screen {
     private static final Component SEARCH_ICON = Component.literal("\uD83D\uDD0E");
+    private static final Component LOADING_RESOURCES = Component.translatable("screen.headbrowser.browse.loading-resources");
     private static final int HEAD_GRID_ROWS = 7;
     private static final int HEAD_GRID_COLUMNS = 7;
     private static final int HEADS_PER_PAGE = HEAD_GRID_ROWS * HEAD_GRID_COLUMNS;
@@ -68,7 +69,7 @@ public class BrowseScreen extends Screen {
         if(HeadBrowser.componentsBound()) {
             BrowseScreen.openInternal(client, heads);
         } else {
-//            client.gui.setScreen(new LoadingScreen(Component.translatable("loading.headbrowser.resources"))); TODO
+            client.gui.setScreen(new LoadingScreen(LOADING_RESOURCES));
             HeadBrowser.loadResources().thenAccept(_ -> BrowseScreen.openInternal(client, heads));
         }
     }

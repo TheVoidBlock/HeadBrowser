@@ -1,25 +1,29 @@
-//package io.github.thevoidblock.headbrowser.gui;
-//
-//import io.wispforest.owo.ui.base.BaseUIModelScreen;
-//import io.wispforest.owo.ui.component.LabelComponent;
-//import io.wispforest.owo.ui.container.FlowLayout;
-//import net.minecraft.network.chat.Component;
-//import net.minecraft.resources.Identifier;
-//
-//import static io.github.thevoidblock.headbrowser.HeadBrowser.MOD_ID;
-//
-//public class LoadingScreen extends BaseUIModelScreen<FlowLayout> {
-//    public static final String SCREEN_ID = "loading_screen";
-//
-//    private final Component message;
-//
-//    public LoadingScreen(Component message) {
-//        super(FlowLayout.class, DataSource.asset(Identifier.fromNamespaceAndPath(MOD_ID, SCREEN_ID)));
-//        this.message = message;
-//    }
-//
-//    @Override
-//    protected void build(FlowLayout rootComponent) {
-//        rootComponent.childById(LabelComponent.class, "message").text(message);
-//    }
-//} TODO
+package io.github.thevoidblock.headbrowser.gui.screen;
+
+import io.github.thevoidblock.headbrowser.gui.renderer.LayoutRenderer;
+import io.github.thevoidblock.headbrowser.gui.util.UIHelper;
+import net.minecraft.client.gui.components.MultiLineTextWidget;
+import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+public class LoadingScreen extends Screen {
+    private static final int PADDING = 25;
+
+    public LoadingScreen(Component message) {
+        super(message);
+    }
+
+    @Override
+    protected void init() {
+        LinearLayout root = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
+        this.addRenderableOnly(new LayoutRenderer(root, PADDING));
+        root.addChild(new MultiLineTextWidget(this.getTitle(), this.minecraft.font));
+        UIHelper.renderLayout(root, this, this::addRenderableOnly);
+    }
+
+    @Override
+    public boolean shouldCloseOnEsc() {
+        return false;
+    }
+}
