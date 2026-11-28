@@ -46,11 +46,11 @@ public class MinecraftAPI {
     }
 
     private static void succeedSkinChange(Minecraft minecraft, Screen parent, MinecraftHeadsAPI.Head head) {
-        minecraft.gui.setScreen(new AlertScreen(Component.translatable("alert.headbrowser.skin-equip", head.name()), parent));
+        minecraft.execute(() -> minecraft.gui.setScreen(new AlertScreen(Component.translatable("alert.headbrowser.skin-equip", head.name()), parent)));
     }
 
     private static void failSkinChange(Minecraft minecraft, Screen parent, Component message) {
-        minecraft.gui.setScreen(new AlertScreen(message, parent));
+        minecraft.execute(() -> minecraft.gui.setScreen(new AlertScreen(message, parent)));
     }
 
     private static Component getFailMessage(Throwable throwable) {

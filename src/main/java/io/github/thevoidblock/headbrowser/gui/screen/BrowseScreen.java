@@ -35,7 +35,6 @@ public class BrowseScreen extends AbstractChildScreen {
     private static final Component LOADING_RESOURCES = Component.translatable("screen.headbrowser.browse.loading-resources");
     private static final int HEAD_GRID_ROWS = 7;
     private static final int HEAD_GRID_COLUMNS = 7;
-    private static final int HEADS_PER_PAGE = HEAD_GRID_ROWS * HEAD_GRID_COLUMNS;
     private static final int CHECKBOX_SIZE = 13;
     private static final int SPACING = 11;
     private static final int SURROUNDING_PAGE_BUTTONS = 1;
@@ -46,6 +45,7 @@ public class BrowseScreen extends AbstractChildScreen {
 
     private final Heads heads;
     private List<MinecraftHeadsAPI.Head> filteredHeads;
+    private MinecraftHeadsAPI.Head playerLookupHead;
     private final Map<Integer, Boolean> enabledCategories = new HashMap<>();
     private int page = 0;
     private String searchQuery = "";
@@ -108,10 +108,21 @@ public class BrowseScreen extends AbstractChildScreen {
     private GridLayout buildHeadGrid() {
         GridLayout layout = new GridLayout();
 
-        int offset = HEADS_PER_PAGE * page;
+        int offset = headsPerPage() * page;
+
+        boolean playerLookupHeadExists = playerLookupHead != null;
+
+        if(playerLookupHeadExists) {
+            --offset;
+        }
 
         for(int row = 0; row < HEAD_GRID_ROWS; ++row) {
             for(int column = 0; column < HEAD_GRID_COLUMNS; ++column) {
+                if(playerLookupHeadExists && row == 0 && column == 0) {
+                    layout.addChild(getHeadButton(playerLookupHead), row, column);
+                    continue;
+                }
+
                 int index = row * HEAD_GRID_COLUMNS + column + offset;
 
                 if(index >= filteredHeads.size()) {
@@ -125,6 +136,16 @@ public class BrowseScreen extends AbstractChildScreen {
         this.addRenderableOnly(new LayoutRenderer(layout, BORDER_PADDING));
 
         return layout;
+    }
+
+    private int headsPerPage() {
+        int headsPerPage = HEAD_GRID_COLUMNS * HEAD_GRID_ROWS;
+
+        if(playerLookupHead != null) {
+            --headsPerPage;
+        }
+
+        return headsPerPage;
     }
 
     private LinearLayout buildSearch(GridLayout headGrid) {
@@ -239,7 +260,7 @@ public class BrowseScreen extends AbstractChildScreen {
     }
 
     private int getLastPage() {
-        return (this.filteredHeads.size() - 1) / HEADS_PER_PAGE;
+        return (this.filteredHeads.size() - 1) / headsPerPage();
     }
 
     private int getFirstPage() {
@@ -271,9 +292,26 @@ public class BrowseScreen extends AbstractChildScreen {
         resetFilterHeads();
         filterCategories();
         filterSearch();
+        lookupPlayer();
 
         this.page = 0;
         this.rebuildWidgets();
+    }
+
+    private void lookupPlayer() {
+        MinecraftAPI.downloadSkin(searchQuery).thenAccept(skin ->
+                this.setPlayerLookupHead(new MinecraftHeadsAPI.Head(skin.gameProfile().name() + "'s Head", skin.value(), -1))
+        ).exceptionally(_ -> {
+            this.setPlayerLookupHead(null);
+            return null;
+        });
+    }
+
+    private void setPlayerLookupHead(MinecraftHeadsAPI.Head head) {
+        this.minecraft.execute(() -> {
+            this.playerLookupHead = head;
+            this.rebuildWidgets();
+        });
     }
 
     private void filterCategories() {

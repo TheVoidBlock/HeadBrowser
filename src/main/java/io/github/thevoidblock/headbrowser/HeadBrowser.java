@@ -1,22 +1,16 @@
 package io.github.thevoidblock.headbrowser;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
 import io.github.thevoidblock.headbrowser.gui.screen.BrowseScreen;
-import io.github.thevoidblock.headbrowser.gui.screen.BrowserChildCreativeInventoryScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.WorldLoader;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
@@ -31,8 +25,6 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-
-import static java.lang.String.format;
 
 public class HeadBrowser implements ClientModInitializer {
     public static final String MOD_ID = "headbrowser";
