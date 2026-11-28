@@ -201,13 +201,6 @@ public class MinecraftHeadsAPI {
         public long downloadTime;
         public Map<Integer, String> categories = new HashMap<>();
 
-        public ItemStack getRandomHead() {
-            Random random = new Random();
-
-            if(!data.isEmpty()) return data.get(random.nextInt(0, data.size())).toItem();
-            else return Items.PLAYER_HEAD.getDefaultInstance();
-        }
-
         public Component getCategoryText(int id) {
             String name = categories.get(id);
             if(id == -1) name = "player-head";
