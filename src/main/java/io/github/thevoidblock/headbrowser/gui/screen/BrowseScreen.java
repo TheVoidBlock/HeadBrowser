@@ -1,5 +1,6 @@
 package io.github.thevoidblock.headbrowser.gui.screen;
 
+import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -15,6 +16,11 @@ import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.util.*;
 
 import net.minecraft.client.Minecraft;
@@ -24,6 +30,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
+import static io.github.thevoidblock.headbrowser.HeadBrowser.MOD_FOLDER;
+import static io.github.thevoidblock.headbrowser.HeadBrowser.LOGGER;
 import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.HEADS;
 import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.Heads;
 import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.BORDER_PADDING;
@@ -40,8 +48,7 @@ public class BrowseScreen extends AbstractChildScreen {
     private static final int SURROUNDING_PAGE_BUTTONS = 1;
     private static final int PAGE_BUTTON_PADDING = 4;
     private static final int PAGE_BUTTON_GAP = 5;
-
-    private final static Gson GSON = new GsonBuilder().create();
+    private static final int FAVORITES_BUTTON_WIDTH = 60;
 
     private final Heads heads;
     private List<MinecraftHeadsAPI.Head> filteredHeads;
@@ -49,14 +56,17 @@ public class BrowseScreen extends AbstractChildScreen {
     private final Map<Integer, Boolean> enabledCategories = new HashMap<>();
     private int page = 0;
     private String searchQuery = "";
-    private Button searchButton = null;
-    private SearchBox searchBox = null;
+    private Button searchButton;
+    private SearchBox searchBox;
+    private boolean favoritesActive = false;
+    private final Favorites favorites = new Favorites();
 
     public BrowseScreen(Heads heads, Screen parent) {
         super(HEADBROWSER_TITLE, parent);
 
         this.heads = heads;
 
+        favorites.load();
         heads.categories.keySet().forEach(id -> enabledCategories.put(id, true));
         resetFilterHeads();
     }
@@ -82,10 +92,8 @@ public class BrowseScreen extends AbstractChildScreen {
         root.spacing(SPACING);
         this.addRenderableOnly(new LayoutRenderer(root, SPACING));
 
-        LinearLayout body = buildBody();
-
         root.addChild(buildHeader(UNKNOWN_SIZE));
-        root.addChild(body);
+        root.addChild(buildBody(UNKNOWN_SIZE));
         root.addChild(buildFooter(UNKNOWN_SIZE));
 
         root.arrangeElements();
@@ -93,7 +101,7 @@ public class BrowseScreen extends AbstractChildScreen {
 
         root.removeChildren();
         root.addChild(buildHeader(rootWidth));
-        root.addChild(body);
+        root.addChild(buildBody(rootWidth));
         root.addChild(buildFooter(rootWidth));
 
         UIHelper.renderLayout(root, this, this::addRenderableWidget);
@@ -110,15 +118,13 @@ public class BrowseScreen extends AbstractChildScreen {
 
         int offset = headsPerPage() * page;
 
-        boolean playerLookupHeadExists = playerLookupHead != null;
-
-        if(playerLookupHeadExists) {
+        if(showPlayerLookupHead()) {
             --offset;
         }
 
         for(int row = 0; row < HEAD_GRID_ROWS; ++row) {
             for(int column = 0; column < HEAD_GRID_COLUMNS; ++column) {
-                if(playerLookupHeadExists && row == 0 && column == 0) {
+                if(showPlayerLookupHead() && row == 0 && column == 0) {
                     layout.addChild(getHeadButton(playerLookupHead), row, column);
                     continue;
                 }
@@ -133,15 +139,17 @@ public class BrowseScreen extends AbstractChildScreen {
             }
         }
 
-        this.addRenderableOnly(new LayoutRenderer(layout, BORDER_PADDING));
-
         return layout;
+    }
+
+    private boolean showPlayerLookupHead() {
+        return playerLookupHead != null && !favoritesActive;
     }
 
     private int headsPerPage() {
         int headsPerPage = HEAD_GRID_COLUMNS * HEAD_GRID_ROWS;
 
-        if(playerLookupHead != null) {
+        if(showPlayerLookupHead()) {
             --headsPerPage;
         }
 
@@ -159,6 +167,7 @@ public class BrowseScreen extends AbstractChildScreen {
         this.searchButton = Button.builder(SEARCH_ICON, _ -> {
             this.searchQuery = this.searchBox.getValue();
             this.filter();
+            lookupPlayer();
         }).width(UIConstants.SLIM_BUTTON_WIDTH).build();
 
         this.searchBox.setWidth(headGrid.getWidth() - searchButton.getWidth());
@@ -168,25 +177,30 @@ public class BrowseScreen extends AbstractChildScreen {
         layout.addChild(this.searchBox);
         layout.addChild(this.searchButton);
 
-        this.addRenderableOnly(new LayoutRenderer(layout, BORDER_PADDING));
-
         return layout;
     }
 
-    private LinearLayout buildSearchAndHeads() {
+    private LinearLayout buildSearchAndHeads(int parentWidth) {
         GridLayout headGrid = buildHeadGrid();
         headGrid.arrangeElements();
 
-        LinearLayout layout = new LinearLayout(10, 10, LinearLayout.Orientation.VERTICAL);
-        layout.addChild(buildSearch(headGrid));
+        LinearLayout search = buildSearch(headGrid);
+
+        LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
+        layout.addChild(search);
         layout.addChild(headGrid);
 
         layout.spacing(SPACING);
 
+        if(parentWidth != UNKNOWN_SIZE) {
+            this.addRenderableOnly(new LayoutRenderer(search, BORDER_PADDING));
+            this.addRenderableOnly(new LayoutRenderer(headGrid, BORDER_PADDING));
+        }
+
         return layout;
     }
 
-    private LinearLayout buildCategories() {
+    private LinearLayout buildCategories(int parentWidth) {
         LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL);
 
         heads.categories.keySet().forEach(id -> {
@@ -202,23 +216,31 @@ public class BrowseScreen extends AbstractChildScreen {
             }));
         });
 
-        this.addRenderableOnly(new LayoutRenderer(layout, BORDER_PADDING));
+        if(parentWidth != UNKNOWN_SIZE) {
+            this.addRenderableOnly(new LayoutRenderer(layout, BORDER_PADDING));
+        }
 
         return layout;
     }
 
-    private LinearLayout buildBody() {
+    private LinearLayout buildBody(int parentWidth) {
         LinearLayout layout = new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL);
-        layout.addChild(buildSearchAndHeads());
-        layout.addChild(buildCategories());
+        layout.addChild(buildSearchAndHeads(parentWidth));
+        layout.addChild(buildCategories(parentWidth));
 
         layout.spacing(SPACING);
 
-        return layout;
+        layout.arrangeElements();
+
+        return UIHelper.centerElement(parentWidth, layout);
     }
 
     private LinearLayout buildFooter(int parentWidth) {
         LinearLayout pageButtons = buildPageButtons();
+
+        pageButtons.addChild(SpacerElement.width(SPACING));
+        pageButtons.addChild(buildFavoritesButton());
+
         pageButtons.arrangeElements();
 
         if(parentWidth != -1) {
@@ -226,6 +248,13 @@ public class BrowseScreen extends AbstractChildScreen {
         }
 
         return UIHelper.centerElement(parentWidth, pageButtons);
+    }
+
+    private Button buildFavoritesButton() {
+        return Button.builder(favoritesActive ? Component.translatable("screen.headbrowser.browse.browser") : Component.translatable("screen.headbrowser.browse.favorites"), _ -> {
+            this.favoritesActive = !this.favoritesActive;
+            this.filter();
+        }).width(FAVORITES_BUTTON_WIDTH).build();
     }
 
     private LinearLayout buildPageButtons() {
@@ -285,14 +314,17 @@ public class BrowseScreen extends AbstractChildScreen {
     }
 
     private void resetFilterHeads() {
-        this.filteredHeads = new ArrayList<>(heads.data);
+        if(favoritesActive) {
+            this.filteredHeads = new ArrayList<>(favorites.heads);
+        } else {
+            this.filteredHeads = new ArrayList<>(heads.data);
+        }
     }
 
     private void filter() {
         resetFilterHeads();
         filterCategories();
         filterSearch();
-        lookupPlayer();
 
         this.page = 0;
         this.rebuildWidgets();
@@ -315,7 +347,7 @@ public class BrowseScreen extends AbstractChildScreen {
     }
 
     private void filterCategories() {
-        filteredHeads.removeIf(head -> !enabledCategories.get(head.category()));
+        filteredHeads.removeIf(head -> enabledCategories.containsKey(head.category()) && !enabledCategories.get(head.category()));
     }
 
     private void filterSearch() {
@@ -341,7 +373,11 @@ public class BrowseScreen extends AbstractChildScreen {
 
     private void onHeadClicked(InputWithModifiers input, MinecraftHeadsAPI.Head head) {
         if(input.input() == InputConstants.MOUSE_BUTTON_RIGHT) {
-            minecraft.gui.setScreen(new HeadInfoScreen(head, this, this.heads));
+            if(input.hasShiftDown()) {
+                addToOrRemoveFromFavorites(head);
+            } else {
+                minecraft.gui.setScreen(new HeadInfoScreen(head, this, this.heads));
+            }
         } if(input.input() == InputConstants.MOUSE_BUTTON_MIDDLE) {
             this.confirmSkinChange(head);
         } else {
@@ -362,5 +398,53 @@ public class BrowseScreen extends AbstractChildScreen {
 
     private void confirmSkinChange(MinecraftHeadsAPI.Head head) {
         this.minecraft.gui.setScreen(new ConfirmScreen(Component.translatable("confirm.headbrowser.equip-skin", head.name()), this, () -> MinecraftAPI.changeSkin(head, this, this.minecraft)));
+    }
+
+    private void addToOrRemoveFromFavorites(MinecraftHeadsAPI.Head head) {
+        if(favoritesActive) {
+            favorites.deleteHead(head);
+            this.filter();
+        } else {
+            favorites.saveHead(head);
+        }
+    }
+
+    private static class Favorites {
+        private static final Gson GSON = new GsonBuilder().create();
+        private static final File FILE = new File(MOD_FOLDER, "favorites.json");
+
+        public List<MinecraftHeadsAPI.Head> heads = new ArrayList<>();
+
+        private void save() {
+            //noinspection ResultOfMethodCallIgnored
+            MOD_FOLDER.mkdirs();
+
+            try(FileWriter writer = new FileWriter(FILE)) {
+                writer.write(GSON.toJson(heads));
+            } catch (IOException e) {
+                LOGGER.error("Failed to save favorite heads", e);
+            }
+        }
+
+        private void load() {
+            try {
+                List<MinecraftHeadsAPI.Head> heads = GSON.fromJson(Files.readString(FILE.toPath()), new TypeToken<List<MinecraftHeadsAPI.Head>>(){}.getType());
+                if(heads != null) this.heads = heads;
+            } catch (NoSuchFileException ignored) {
+            } catch (IOException e) {
+                LOGGER.error("Failed to read favorite heads", e);
+            }
+        }
+
+        public void saveHead(MinecraftHeadsAPI.Head head) {
+            load();
+            heads.add(head);
+            save();
+        }
+
+        public void deleteHead(MinecraftHeadsAPI.Head head) {
+            heads.remove(head);
+            save();
+        }
     }
 }
