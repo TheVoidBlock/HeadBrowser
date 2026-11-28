@@ -82,33 +82,8 @@ public class HeadBrowser implements ClientModInitializer {
         }, Util.backgroundExecutor(), MINECRAFT);
     }
 
-    private static void presentError(String message, String error) {
-//        CLIENT.gui.setScreen(new ErrorScreen(message, error)); TODO
-    }
-
-    public static void error(String message, Exception e) {
-        LOGGER.error(message, e);
-        if(MINECRAFT.isGameLoadFinished()) presentError(message, e.toString());
-    }
-
     public static boolean canGetHeadItem(Player player) {
         return player != null && player.isCreative();
-    }
-
-    public static void getItem(ItemStack item) {
-        LocalPlayer player = MINECRAFT.player;
-        if(player == null) return;
-        if(InputConstants.isKeyDown(InputConstants.MOD_ALT)) MINECRAFT.gui.setScreen(new BrowserChildCreativeInventoryScreen(MINECRAFT, MINECRAFT.gui.screen()));
-        else MINECRAFT.gui.setScreen(new InventoryScreen(player));
-        player.containerMenu.setCarried(item);
-
-        if(MINECRAFT.hasSingleplayerServer()) {
-            MinecraftServer server = MINECRAFT.getSingleplayerServer();
-            assert server != null;
-            ServerPlayer serverPlayer = server.getPlayerList().getPlayer(player.getUUID());
-            assert serverPlayer != null;
-            serverPlayer.containerMenu.setCarried(item);
-        }
     }
 
     public static Button createBrowseButton() {

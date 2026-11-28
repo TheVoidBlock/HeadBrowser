@@ -138,7 +138,7 @@ public class MinecraftHeadsAPI {
             writer.write(GSON.toJson(HEADS));
             LOGGER.info("Saved heads cache successfully!");
         } catch (IOException e) {
-            error("Error saving heads cache", e);
+            LOGGER.error("Error saving heads cache", e);
         }
     }
 
@@ -153,7 +153,7 @@ public class MinecraftHeadsAPI {
         } catch (NoSuchFileException e) {
             LOGGER.info("No heads cache was found.");
         } catch (IOException e) {
-            error("Error reading heads cache", e);
+            LOGGER.error("Error reading heads cache", e);
         }
         return false;
     }
