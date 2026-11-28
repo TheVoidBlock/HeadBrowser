@@ -1,4 +1,4 @@
-package io.github.thevoidblock.headbrowser;
+package io.github.thevoidblock.headbrowser.api;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
@@ -37,10 +37,12 @@ public class MinecraftHeadsAPI {
     private static final String CUSTOM_HEADS_ENDPOINT = "custom-heads";
     private static final String CATEGORIES_ENDPOINT = "categories";
     private static final UUID DEFAULT_UUID = UUID.fromString("967e3d4f-c3d3-48b9-9989-79387adcbfec");
+    public static final int DOWNLOAD_FAILED = -1;
 
-    public static int STEPS = 0, COMPLETED = 0;
+    public static int DOWNLOADING_STEPS = 0;
+    public static int DOWNLOADING_STEPS_COMPLETED = 0;
 
-    public static HEADS HEADS = new HEADS();
+    public static Heads HEADS = new Heads();
 
     private static boolean downloadDatabase() throws IOException, IllegalStateException {
         LOGGER.info("Starting Head database download...");
@@ -60,7 +62,7 @@ public class MinecraftHeadsAPI {
                 categories.put(id, name);
             }
 
-            ++COMPLETED;
+            ++DOWNLOADING_STEPS_COMPLETED;
         });
 
         // Request head data
@@ -71,7 +73,7 @@ public class MinecraftHeadsAPI {
             sendRequest(client, request, response -> {
                 JsonObject pagination = response.getAsJsonObject("pagination");
                 pages.set(pagination.get("last_page").getAsInt());
-                STEPS = 1 + pages.get();
+                DOWNLOADING_STEPS = 1 + pages.get();
 
                 JsonArray data = response.getAsJsonArray("data");
 
@@ -84,7 +86,7 @@ public class MinecraftHeadsAPI {
                     ));
                 }
 
-                ++COMPLETED;
+                ++DOWNLOADING_STEPS_COMPLETED;
             });
         }
 
@@ -136,14 +138,14 @@ public class MinecraftHeadsAPI {
             writer.write(GSON.toJson(HEADS));
             LOGGER.info("Saved heads cache successfully!");
         } catch (IOException e) {
-            error("Error saving heads cache", e);
+            LOGGER.error("Error saving heads cache", e);
         }
     }
 
     public static boolean readHeads() {
         LOGGER.info("Reading heads cache at {}", HEADS_FILE.getPath());
         try {
-            MinecraftHeadsAPI.HEADS readHeads = GSON.fromJson(Files.readString(HEADS_FILE.toPath()), MinecraftHeadsAPI.HEADS.class);
+            Heads readHeads = GSON.fromJson(Files.readString(HEADS_FILE.toPath()), Heads.class);
             if(readHeads == null) return false;
             HEADS = readHeads;
             LOGGER.info("Read heads cache successfully!");
@@ -151,7 +153,7 @@ public class MinecraftHeadsAPI {
         } catch (NoSuchFileException e) {
             LOGGER.info("No heads cache was found.");
         } catch (IOException e) {
-            error("Error reading heads cache", e);
+            LOGGER.error("Error reading heads cache", e);
         }
         return false;
     }
@@ -162,7 +164,7 @@ public class MinecraftHeadsAPI {
                 if (downloadDatabase()) saveHeads();
             } catch (IOException e) {
                 LOGGER.warn("Failed to download Minecraft Heads database", e);
-                COMPLETED = -1;
+                DOWNLOADING_STEPS_COMPLETED = -1;
             }
         }).start();
     }
@@ -182,19 +184,22 @@ public class MinecraftHeadsAPI {
             head.set(DataComponents.LORE, new ItemLore(Collections.singletonList(Component.literal("Head Browser by TheVoidBlock").withStyle(ChatFormatting.DARK_GRAY))));
             return head;
         }
+
+        public String getUrl() {
+            String skinValue = this.value();
+            byte[] skinValueDecodedBytes = Base64.getDecoder().decode(skinValue);
+            String skinValueDecoded = new String(skinValueDecodedBytes, StandardCharsets.UTF_8);
+            return GSON.fromJson(skinValueDecoded, JsonObject.class)
+                    .get("textures").getAsJsonObject()
+                    .get("SKIN").getAsJsonObject()
+                    .get("url").getAsJsonPrimitive().getAsString();
+        }
     }
 
-    public static class HEADS {
+    public static class Heads {
         public List<Head> data = new ArrayList<>();
         public long downloadTime;
         public Map<Integer, String> categories = new HashMap<>();
-
-        public ItemStack getRandomHead() {
-            Random random = new Random();
-
-            if(!data.isEmpty()) return data.get(random.nextInt(0, data.size())).toItem();
-            else return Items.PLAYER_HEAD.getDefaultInstance();
-        }
 
         public Component getCategoryText(int id) {
             String name = categories.get(id);

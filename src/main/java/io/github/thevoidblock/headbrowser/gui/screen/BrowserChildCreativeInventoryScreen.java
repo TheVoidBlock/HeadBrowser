@@ -1,4 +1,4 @@
-package io.github.thevoidblock.headbrowser.gui;
+package io.github.thevoidblock.headbrowser.gui.screen;
 
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
@@ -20,12 +20,11 @@ public class BrowserChildCreativeInventoryScreen extends CreativeModeInventorySc
     @Override
     protected void slotClicked(final @Nullable Slot slot, final int slotId, final int buttonNum, @NonNull ContainerInput containerInput) {
         super.slotClicked(slot, slotId, buttonNum, containerInput);
-        onClose();
+        this.onClose();
     }
 
     @Override
     public void onClose() {
-        super.onClose();
         this.minecraft.gui.setScreen(parent);
     }
 }

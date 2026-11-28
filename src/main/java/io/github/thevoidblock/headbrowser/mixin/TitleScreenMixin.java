@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import io.github.thevoidblock.headbrowser.HeadBrowser;
+import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.components.Button;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.client.gui.screens.TitleScreen;
 
-import static io.github.thevoidblock.headbrowser.HeadBrowser.CONFIG;
+import static io.github.thevoidblock.headbrowser.HeadBrowser.config;
 
 @Mixin(TitleScreen.class)
 public abstract class TitleScreenMixin {
@@ -28,14 +29,14 @@ public abstract class TitleScreenMixin {
     @Expression("numberOfButtons = ?")
     @Inject(method = "init", at = @At(value = "MIXINEXTRAS:EXPRESSION", shift = At.Shift.AFTER))
     private void updateNumberOfButtons(CallbackInfo ci, @Local(name = "numberOfButtons") LocalIntRef numberOfButtons) {
-        if(CONFIG.modEnabled() && CONFIG.titleButton()) {
+        if(config().titleButton) {
             numberOfButtons.set(numberOfButtons.get() + 1);
         }
     }
 
     @WrapOperation(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/TitleScreen;getHorizontalPosition(III)I"))
-    private int useNumberOfButtons(TitleScreen instance, int currentButton, int numberOfButtons, int buttonWidth, Operation<Integer> original, @SuppressWarnings("NameDoesntMatchTargetClass") @Local(name = "numberOfButtons") int realNumberOfButtons) {
-        if(CONFIG.modEnabled() && CONFIG.titleButton()) {
+    private int useNumberOfButtons(TitleScreen instance, int currentButton, int numberOfButtons, int buttonWidth, Operation<Integer> original, @Local(name = "numberOfButtons") int realNumberOfButtons) {
+        if(config().titleButton) {
             return original.call(instance, currentButton, realNumberOfButtons, buttonWidth);
         } else {
             return original.call(instance, currentButton, numberOfButtons, buttonWidth);
@@ -44,14 +45,14 @@ public abstract class TitleScreenMixin {
 
     @Inject(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/SpriteIconButton;setPosition(II)V", ordinal = 1))
     private void addHeadBrowserButton(CallbackInfo ci,  @Local(name = "currentButton") LocalIntRef currentButton, @Local(name = "topPos") int topPos, @Local(name = "numberOfButtons") int numberOfButtons) {
-        if(CONFIG.modEnabled() && CONFIG.titleButton()) {
+        if(config().titleButton) {
             currentButton.set(currentButton.get() + 1);
             Button headBrowserButton = HeadBrowser.createBrowseButton();
 
             TitleScreen self = (TitleScreen) (Object) this;
             Screens.getWidgets(self).add(headBrowserButton);
 
-            headBrowserButton.setPosition(getHorizontalPosition(currentButton.get(), numberOfButtons, HeadBrowser.SQUARE_BUTTON_SIDE_LENGTH), topPos);
+            headBrowserButton.setPosition(getHorizontalPosition(currentButton.get(), numberOfButtons, UIConstants.DEFAULT_SIZE), topPos);
         }
     }
 }

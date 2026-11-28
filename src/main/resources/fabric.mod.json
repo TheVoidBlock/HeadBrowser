@@ -16,13 +16,20 @@
   "entrypoints": {
     "client": [
       "io.github.thevoidblock.headbrowser.HeadBrowser"
+    ],
+    "modmenu": [
+      "io.github.thevoidblock.headbrowser.config.ModMenuIntegration"
     ]
   },
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
     "minecraft": "~${minecraft_version}",
-    "fabric-language-kotlin": "*"
+    "fabric-language-kotlin": "*",
+    "cloth-config": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
   },
   "mixins": [
     "headbrowser.mixins.json"

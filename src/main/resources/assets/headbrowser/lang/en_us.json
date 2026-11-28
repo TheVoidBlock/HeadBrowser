@@ -1,26 +1,25 @@
 {
   "alert.headbrowser.skin-equip": "Equip %s as a skin! Relog to apply.",
-  "alert.headbrowser.skin-fail-network": "Failed to change skin (Network unreachable)",
+  "alert.headbrowser.skin-fail-network": "Failed to change skin (Mojang API unreachable)",
   "alert.headbrowser.skin-fail-session": "Failed to change skin (Invalid session)",
   "alert.headbrowser.skin-fail-code": "Failed to change skin (code: %s)",
+  "alert.headbrowser.skin-fail-download": "Failed to change skin (Failed to download skin)",
+  "alert.headbrowser.skin-fail-exception": "Failed to change skin: %s",
 
   "tooltip.headbrowser.head.get-head-option": "Get head",
-  "tooltip.headbrowser.head.get-multiple-option": "Get multiple heads",
   "tooltip.headbrowser.head.equip-as-skin-option": "Equip head as skin",
   "tooltip.headbrowser.head.view-head-info-option": "View Head Info",
   "tooltip.headbrowser.head.add-to-favorites-option": "Add to favorites",
   "tooltip.headbrowser.head.remove-from-favorites-option": "Remove from favorites",
 
   "tooltip.headbrowser.head.left-click-option": "Left Click - %s",
-  "tooltip.headbrowser.head.alt-left-click-option": "Alt + Left Click - %s",
   "tooltip.headbrowser.head.middle-click-option": "Middle Click - %s",
   "tooltip.headbrowser.head.right-click-option": "Right Click - %s",
   "tooltip.headbrowser.head.shift-right-click-option": "Shift + Right Click - %s",
 
-  "alert.headbrowser.download-failed": "Failed to download heads. Check your internet connection and re-launch Minecraft.\nIf the issue still persists, please report this as a bug on the Head Browser GitHub.",
+  "alert.headbrowser.download-failed": "Failed to download heads. Check your internet connection and re-launch Minecraft. If the issue still persists, please report this as a bug on the Head Browser GitHub.",
 
   "key.category.headbrowser.main": "Head Browser",
-  "screen.headbrowser.browse.title": "Head Browser",
   "key.headbrowser.browse": "Open head browser",
 
   "confirm.headbrowser.open-issues": "Open github issues",
@@ -28,16 +27,14 @@
 
   "menu.headbrowser.wide-browse-button": "Browse Heads",
 
-  "text.config.headbrowser.title": "Head Browser",
+  "text.autoconfig.headbrowser.title": "Head Browser",
 
-  "text.config.headbrowser.option.modEnabled": "Mod enabled",
-  "text.config.headbrowser.option.titleButton": "Title button",
-  "text.config.headbrowser.option.pauseButton": "Pause button",
-  "text.config.headbrowser.option.autoQuery": "Automatic Query",
-  "text.config.headbrowser.option.tooltipHints": "Tooltip Hints",
+  "text.autoconfig.headbrowser.option.titleButton": "Title button",
+  "text.autoconfig.headbrowser.option.pauseButton": "Pause button",
+  "text.autoconfig.headbrowser.option.autoQuery": "Automatic Query",
+  "text.autoconfig.headbrowser.option.tooltipHints": "Tooltip Hints",
 
-  "text.config.headbrowser.section.advanced": "Advanced",
-  "text.config.headbrowser.option.cacheExpirationTime": "Head cache expiration time (Seconds)",
+  "text.autoconfig.headbrowser.option.cacheExpirationTime": "Head cache expiration time (Seconds)",
 
   "screen.headbrowser.browse.category.alphabet": "Alphabet",
   "screen.headbrowser.browse.category.animals": "Animals",
@@ -55,7 +52,11 @@
   "screen.headbrowser.browse.favorites": "Favorites",
   "screen.headbrowser.browse.browser": "Browser",
 
-  "screen.headbrowser.alert.confirm": "Ok",
+  "screen.headbrowser.browse.search": "Search",
+
+  "ui.headbrowser.close": "Close",
+  "ui.headbrowser.progress-bar": "Progress Bar",
+  "ui.headbrowser.title": "Head Browser",
 
   "screen.headbrowser.error.title": "HeadBrowser encountered an issue. Please report this bug!",
   "screen.headbrowser.error.copy": "Copy to clipboard",
@@ -64,15 +65,16 @@
   "screen.headbrowser.confirm.confirm": "Confirm",
   "screen.headbrowser.confirm.cancel": "Cancel",
 
-  "screen.headbrowser.downloading.title": "Downloading heads...",
+  "screen.headbrowser.downloading.message": "Downloading heads...",
 
+  "screen.headbrowser.head-info.title": "Head Info",
   "screen.headbrowser.head-info.copy": "Copy",
   "screen.headbrowser.head-info.name": "Name",
-  "screen.headbrowser.head-info.value": "Value",
+  "screen.headbrowser.head-info.texture": "Texture",
   "screen.headbrowser.head-info.category": "Category",
   "screen.headbrowser.head-info.category-id": "Category ID",
 
   "screen.headbrowser.changing-skin": "Changing skin...",
 
-  "loading.headbrowser.resources": "Loading resources..."
+  "screen.headbrowser.browse.loading-resources": "Loading resources..."
 }

@@ -27,7 +27,7 @@ public class PauseScreenMixin extends Screen {
             )
     )
     private void addHeadBrowserButton(CallbackInfo ci, @Local(name = "iconButtonRow") LinearLayout iconButtonRow) {
-        if(CONFIG.modEnabled()  && CONFIG.pauseButton()) {
+        if(config().pauseButton) {
             iconButtonRow.addChild(createBrowseButton());
         }
     }
