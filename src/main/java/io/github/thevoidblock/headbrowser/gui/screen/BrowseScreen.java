@@ -382,7 +382,7 @@ public class BrowseScreen extends AbstractChildScreen {
             } else {
                 minecraft.gui.setScreen(new HeadInfoScreen(head, this, this.heads));
             }
-        } if(input.input() == InputConstants.MOUSE_BUTTON_MIDDLE) {
+        } else if(input.input() == InputConstants.MOUSE_BUTTON_MIDDLE) {
             this.confirmSkinChange(head);
         } else {
             getHead(head);
