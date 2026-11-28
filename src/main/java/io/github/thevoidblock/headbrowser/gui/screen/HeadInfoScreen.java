@@ -6,14 +6,13 @@ import io.github.thevoidblock.headbrowser.gui.renderer.LayoutRenderer;
 import io.github.thevoidblock.headbrowser.gui.widget.InformationBox;
 import io.github.thevoidblock.headbrowser.gui.widget.LabeledItemWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.BORDER_PADDING;
-import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.NO_PARENT_SIZE;
+import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.UNKNOWN_SIZE;
 
 public class HeadInfoScreen extends AbstractChildScreen {
     private static final Component TITLE = Component.translatable("screen.headbrowser.head-info.title");
@@ -37,9 +36,9 @@ public class HeadInfoScreen extends AbstractChildScreen {
         root.spacing(SPACING);
         this.addRenderableOnly(new LayoutRenderer(root, BORDER_PADDING + SPACING));
 
-        root.addChild(buildHeader(NO_PARENT_SIZE));
+        root.addChild(buildHeader(UNKNOWN_SIZE));
         root.addChild(buildBody());
-        root.addChild(buildFooter(NO_PARENT_SIZE));
+        root.addChild(buildFooter(UNKNOWN_SIZE));
 
         root.arrangeElements();
         int rootWidth = root.getWidth();

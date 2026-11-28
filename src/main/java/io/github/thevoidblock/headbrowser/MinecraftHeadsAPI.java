@@ -37,8 +37,10 @@ public class MinecraftHeadsAPI {
     private static final String CUSTOM_HEADS_ENDPOINT = "custom-heads";
     private static final String CATEGORIES_ENDPOINT = "categories";
     private static final UUID DEFAULT_UUID = UUID.fromString("967e3d4f-c3d3-48b9-9989-79387adcbfec");
+    public static final int DOWNLOAD_FAILED = -1;
 
-    public static int STEPS = 0, COMPLETED = 0;
+    public static int DOWNLOADING_STEPS = 0;
+    public static int DOWNLOADING_STEPS_COMPLETED = 0;
 
     public static Heads HEADS = new Heads();
 
@@ -60,7 +62,7 @@ public class MinecraftHeadsAPI {
                 categories.put(id, name);
             }
 
-            ++COMPLETED;
+            ++DOWNLOADING_STEPS_COMPLETED;
         });
 
         // Request head data
@@ -71,7 +73,7 @@ public class MinecraftHeadsAPI {
             sendRequest(client, request, response -> {
                 JsonObject pagination = response.getAsJsonObject("pagination");
                 pages.set(pagination.get("last_page").getAsInt());
-                STEPS = 1 + pages.get();
+                DOWNLOADING_STEPS = 1 + pages.get();
 
                 JsonArray data = response.getAsJsonArray("data");
 
@@ -84,7 +86,7 @@ public class MinecraftHeadsAPI {
                     ));
                 }
 
-                ++COMPLETED;
+                ++DOWNLOADING_STEPS_COMPLETED;
             });
         }
 
@@ -162,7 +164,7 @@ public class MinecraftHeadsAPI {
                 if (downloadDatabase()) saveHeads();
             } catch (IOException e) {
                 LOGGER.warn("Failed to download Minecraft Heads database", e);
-                COMPLETED = -1;
+                DOWNLOADING_STEPS_COMPLETED = -1;
             }
         }).start();
     }

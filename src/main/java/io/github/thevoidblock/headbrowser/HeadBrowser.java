@@ -44,7 +44,7 @@ public class HeadBrowser implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-//        if(CONFIG.modEnabled()) { TODO
+//        if(CONFIG.modEnabled()) { TODO: Read config
             if(!MinecraftHeadsAPI.readHeads()) {
                 MinecraftHeadsAPI.downloadAndSaveHeads();
             }
@@ -111,11 +111,10 @@ public class HeadBrowser implements ClientModInitializer {
         }
     }
 
-    @SuppressWarnings("SuspiciousNameCombination")
     public static Button createBrowseButton() {
         return SpriteIconButton.builder(Component.empty(), _ -> BrowseScreen.open(CLIENT, MinecraftHeadsAPI.HEADS), true)
-                .sprite(Identifier.fromNamespaceAndPath(MOD_ID, "icon/browse"), UIConstants.SLIM_BUTTON_WIDTH, UIConstants.SLIM_BUTTON_WIDTH)
-                .size(UIConstants.SLIM_BUTTON_WIDTH, UIConstants.SLIM_BUTTON_WIDTH)
+                .sprite(Identifier.fromNamespaceAndPath(MOD_ID, "headbrowser"), UIConstants.DEFAULT_SIZE, UIConstants.DEFAULT_SIZE)
+                .size(UIConstants.DEFAULT_SIZE, UIConstants.DEFAULT_SIZE)
                 .build();
     }
 }

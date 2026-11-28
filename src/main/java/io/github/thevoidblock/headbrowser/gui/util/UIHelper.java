@@ -15,10 +15,10 @@ import java.util.function.Consumer;
 import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.CLOSE_BUTTON_TEXT;
 
 public class UIHelper {
-    public static final int NO_PARENT_SIZE = -1;
+    public static final int UNKNOWN_SIZE = -1;
 
     private static int center(int parentSize, int size) {
-        if(parentSize == NO_PARENT_SIZE) {
+        if(parentSize == UNKNOWN_SIZE) {
             return 0;
         }
 

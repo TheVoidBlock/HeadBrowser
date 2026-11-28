@@ -27,10 +27,10 @@ import net.minecraft.world.item.ItemStack;
 import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.HEADS;
 import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.Heads;
 import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.BORDER_PADDING;
-import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.NO_PARENT_SIZE;
+import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.HEADBROWSER_TITLE;
+import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.UNKNOWN_SIZE;
 
 public class BrowseScreen extends Screen {
-    private static final Component TITLE = Component.translatable("screen.headbrowser.browse.title");
     private static final Component SEARCH_ICON = Component.literal("\uD83D\uDD0E");
     private static final int HEAD_GRID_ROWS = 7;
     private static final int HEAD_GRID_COLUMNS = 7;
@@ -52,7 +52,7 @@ public class BrowseScreen extends Screen {
     private SearchBox searchBox = null;
 
     public BrowseScreen(Heads heads) {
-        super(TITLE);
+        super(HEADBROWSER_TITLE);
 
         this.heads = heads;
 
@@ -60,13 +60,8 @@ public class BrowseScreen extends Screen {
         resetFilterHeads();
     }
 
-    private static void openInternal(Minecraft client, MinecraftHeadsAPI.Heads heads) {
-        if(HEADS.data.isEmpty()) {
-//            client.gui.setScreen(new DownloadingScreen()); TODO
-            return;
-        }
-
-        client.gui.setScreen(new BrowseScreen(heads));
+    private static void openInternal(Minecraft minecraft, MinecraftHeadsAPI.Heads heads) {
+        minecraft.gui.setScreen(HEADS.data.isEmpty() ? new DownloadingHeadsScreen(heads, BrowseScreen::new) : new BrowseScreen(heads));
     }
 
     public static void open(Minecraft client, Heads heads) {
@@ -86,9 +81,9 @@ public class BrowseScreen extends Screen {
 
         LinearLayout body = buildBody();
 
-        root.addChild(buildHeader(NO_PARENT_SIZE));
+        root.addChild(buildHeader(UNKNOWN_SIZE));
         root.addChild(body);
-        root.addChild(buildFooter(NO_PARENT_SIZE));
+        root.addChild(buildFooter(UNKNOWN_SIZE));
 
         root.arrangeElements();
         int rootWidth = root.getWidth();
@@ -104,7 +99,7 @@ public class BrowseScreen extends Screen {
     }
 
     private LinearLayout buildHeader(int parentWidth) {
-        return UIHelper.centerElement(parentWidth, new StringWidget(TITLE, minecraft.font));
+        return UIHelper.centerElement(parentWidth, new StringWidget(HEADBROWSER_TITLE, minecraft.font));
     }
 
     private GridLayout buildHeadGrid() {
