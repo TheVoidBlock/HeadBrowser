@@ -6,27 +6,25 @@ import io.github.thevoidblock.headbrowser.gui.util.UIHelper;
 import io.github.thevoidblock.headbrowser.gui.widget.ProgressBarWidget;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 import static io.github.thevoidblock.headbrowser.MinecraftHeadsAPI.*;
 import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.BORDER_PADDING;
-import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.HEADBROWSER_TITLE;
 import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.UNKNOWN_SIZE;
 
-public class DownloadingHeadsScreen extends Screen {
+public class DownloadingHeadsScreen extends AbstractChildScreen {
     private static final Component MESSAGE = Component.translatable("screen.headbrowser.downloading.message");
     private static final Component DOWNLOAD_FAILED_TEXT = Component.translatable("alert.headbrowser.download-failed");
     private static final int SPACING = 5;
 
     private final MinecraftHeadsAPI.Heads heads;
-    private final Function<Heads, Screen> onFinishedDownloading;
+    private final BiFunction<Heads, Screen, Screen> onFinishedDownloading;
 
-    public DownloadingHeadsScreen(MinecraftHeadsAPI.Heads heads, Function<Heads, Screen> onFinishedDownloading) {
-        super(MESSAGE);
+    public DownloadingHeadsScreen(MinecraftHeadsAPI.Heads heads, BiFunction<Heads, Screen, Screen> onFinishedDownloading, Screen parent) {
+        super(MESSAGE, parent);
 
         this.heads = heads;
         this.onFinishedDownloading = onFinishedDownloading;
@@ -67,16 +65,11 @@ public class DownloadingHeadsScreen extends Screen {
         super.tick();
 
         if(DOWNLOADING_STEPS_COMPLETED == DOWNLOADING_STEPS) {
-            this.minecraft.gui.setScreen(this.onFinishedDownloading.apply(heads));
+            this.minecraft.gui.setScreen(this.onFinishedDownloading.apply(heads, this.parent));
         }
 
         if(DOWNLOADING_STEPS_COMPLETED == DOWNLOAD_FAILED) {
-            this.minecraft.gui.setScreen(new AlertScreen(() -> {
-                Screen screen = this.minecraft.gui.screen();
-                if(screen != null) {
-                    screen.onClose();
-                }
-            }, HEADBROWSER_TITLE, DOWNLOAD_FAILED_TEXT));
+            this.minecraft.gui.setScreen(new AlertScreen(DOWNLOAD_FAILED_TEXT, this.parent));
         }
 
         if(DOWNLOADING_STEPS == 0 || progressBar == null) {

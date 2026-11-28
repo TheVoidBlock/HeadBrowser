@@ -14,11 +14,11 @@ import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
-import net.minecraft.client.gui.screens.Screen;
 
 import java.util.*;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -30,7 +30,7 @@ import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.BORDER_PAD
 import static io.github.thevoidblock.headbrowser.gui.util.UIConstants.HEADBROWSER_TITLE;
 import static io.github.thevoidblock.headbrowser.gui.util.UIHelper.UNKNOWN_SIZE;
 
-public class BrowseScreen extends Screen {
+public class BrowseScreen extends AbstractChildScreen {
     private static final Component SEARCH_ICON = Component.literal("\uD83D\uDD0E");
     private static final Component LOADING_RESOURCES = Component.translatable("screen.headbrowser.browse.loading-resources");
     private static final int HEAD_GRID_ROWS = 7;
@@ -52,8 +52,8 @@ public class BrowseScreen extends Screen {
     private Button searchButton = null;
     private SearchBox searchBox = null;
 
-    public BrowseScreen(Heads heads) {
-        super(HEADBROWSER_TITLE);
+    public BrowseScreen(Heads heads, Screen parent) {
+        super(HEADBROWSER_TITLE, parent);
 
         this.heads = heads;
 
@@ -61,16 +61,18 @@ public class BrowseScreen extends Screen {
         resetFilterHeads();
     }
 
-    private static void openInternal(Minecraft minecraft, MinecraftHeadsAPI.Heads heads) {
-        minecraft.gui.setScreen(HEADS.data.isEmpty() ? new DownloadingHeadsScreen(heads, BrowseScreen::new) : new BrowseScreen(heads));
+    private static void openInternal(Minecraft minecraft, MinecraftHeadsAPI.Heads heads, Screen parent) {
+        minecraft.gui.setScreen(HEADS.data.isEmpty() ? new DownloadingHeadsScreen(heads, BrowseScreen::new, parent) : new BrowseScreen(heads, parent));
     }
 
-    public static void open(Minecraft client, Heads heads) {
+    public static void open(Minecraft minecraft, Heads heads) {
+        Screen parent = minecraft.gui.screen();
+
         if(HeadBrowser.componentsBound()) {
-            BrowseScreen.openInternal(client, heads);
+            BrowseScreen.openInternal(minecraft, heads, parent);
         } else {
-            client.gui.setScreen(new LoadingScreen(LOADING_RESOURCES));
-            HeadBrowser.loadResources().thenAccept(_ -> BrowseScreen.openInternal(client, heads));
+            minecraft.gui.setScreen(new LoadingScreen(LOADING_RESOURCES));
+            HeadBrowser.loadResources().thenAccept(_ -> BrowseScreen.openInternal(minecraft, heads, parent));
         }
     }
 

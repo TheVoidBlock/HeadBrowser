@@ -45,7 +45,7 @@ public class UIHelper {
         layout.visitWidgets(widgetVisitor);
     }
 
-    public static LinearLayout closeButton(int parentWidth, Screen parent, Minecraft minecraft) {
-        return centerElement(parentWidth, Button.builder(CLOSE_BUTTON_TEXT, _ -> minecraft.gui.setScreen(parent)).width(UIConstants.CLOSE_BUTTON_WIDTH).build());
+    public static LinearLayout closeButton(int parentWidth, Screen screen) {
+        return centerElement(parentWidth, Button.builder(CLOSE_BUTTON_TEXT, _ -> screen.onClose()).width(UIConstants.CLOSE_BUTTON_WIDTH).build());
     }
 }

@@ -48,7 +48,13 @@ public class HeadInfoScreen extends AbstractChildScreen {
         root.addChild(buildBody());
         root.addChild(buildFooter(rootWidth));
 
-        UIHelper.renderLayout(root, this, this::addRenderableWidget);
+        UIHelper.renderLayout(root, this, widget -> {
+            if(widget instanceof LabeledItemWidget) {
+                this.addRenderableOnly(widget);
+            } else {
+                this.addRenderableWidget(widget);
+            }
+        });
     }
 
     private LinearLayout buildHeader(int parentWidth) {
@@ -83,6 +89,6 @@ public class HeadInfoScreen extends AbstractChildScreen {
     }
 
     private LinearLayout buildFooter(int parentWidth) {
-        return UIHelper.closeButton(parentWidth, this.parent, this.minecraft);
+        return UIHelper.closeButton(parentWidth, this);
     }
 }
