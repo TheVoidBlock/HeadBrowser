@@ -3,9 +3,9 @@ package io.github.thevoidblock.headbrowser.gui.widget;
 import io.github.thevoidblock.headbrowser.HeadBrowser;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -20,7 +20,7 @@ public class SettingsButton extends Button {
     }
 
     private Identifier getSprite() {
-        if(this.isHoveredOrFocused()) {
+        if(this.isHighlighted()) {
             return COG_HIGHLIGHTED_SPRITE;
         } else {
             return COG_SPRITE;
@@ -28,7 +28,7 @@ public class SettingsButton extends Button {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, getSprite(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
+    protected void extractContents(@NonNull GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, getSprite(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
     }
 }

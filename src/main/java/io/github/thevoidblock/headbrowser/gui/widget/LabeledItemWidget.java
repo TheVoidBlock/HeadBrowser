@@ -31,10 +31,10 @@ public class LabeledItemWidget extends AbstractLabeledButton {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(@NonNull GuiGraphicsExtractor graphics) {
         graphics.item(this.stack, this.getX(), this.getY());
 
-        super.extractContents(graphics, mouseX, mouseY, a);
+        super.extractContents(graphics);
     }
 
     @Override

@@ -34,7 +34,7 @@ public abstract class AbstractLabeledButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(@NonNull GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.getMessage(), this.getLabelX(), this.getLabelY(), -1);
     }
 }

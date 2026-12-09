@@ -20,8 +20,8 @@ public class InformationBox extends EditBox {
     }
 
     @Override
-    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+    public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
 
         if(isHovered()) {
             graphics.requestCursor(CursorTypes.IBEAM);

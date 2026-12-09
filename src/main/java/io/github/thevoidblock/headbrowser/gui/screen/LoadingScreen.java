@@ -7,11 +7,11 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-public class LoadingScreen extends Screen {
+public class LoadingScreen extends AbstractChildScreen {
     private static final int PADDING = 25;
 
-    public LoadingScreen(Component message) {
-        super(message);
+    public LoadingScreen(Component message, Screen parent) {
+        super(message, parent);
     }
 
     @Override

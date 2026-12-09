@@ -29,7 +29,7 @@ public class MinecraftAPI {
     private static final int INVALID_SESSION_CODE = 401;
 
     public static void changeSkin(MinecraftHeadsAPI.Head head, Screen parent, Minecraft minecraft) {
-        minecraft.gui.setScreen(new LoadingScreen(Component.translatable("screen.headbrowser.changing-skin")));
+        minecraft.gui.setScreen(new LoadingScreen(Component.translatable("screen.headbrowser.changing-skin"), parent));
 
         downloadSkinFile(head.getUrl()).thenComposeAsync(skinBytes -> changeSkin(skinBytes, minecraft.getUser().getAccessToken())).thenAccept(response -> {
             int code = response.code();

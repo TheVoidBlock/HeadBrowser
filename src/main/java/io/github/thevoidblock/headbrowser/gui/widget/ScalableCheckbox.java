@@ -4,10 +4,10 @@ import io.github.thevoidblock.headbrowser.HeadBrowser;
 import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
@@ -47,18 +47,18 @@ public class ScalableCheckbox extends AbstractLabeledButton {
     }
 
     @Override
-    protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, UIConstants.SLOT_SPRITE, this.getX(), this.getY(), this.originalWidth, this.originalHeight);
+    protected void extractContents(@NonNull GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, UIConstants.SLOT_SPRITE, this.getX(), this.getY(), this.originalWidth, this.originalHeight);
 
-        if(checked) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CHECKMARK_SPRITE, this.getX() + CHECKMARK_PADDING, this.getY() + CHECKMARK_PADDING, this.originalWidth - CHECKMARK_PADDING * 2, this.originalWidth - CHECKMARK_PADDING * 2);
+        if(this.isChecked()) {
+            graphics.blitSprite(GuiPipeline.TEXTURED, CHECKMARK_SPRITE, this.getX() + CHECKMARK_PADDING, this.getY() + CHECKMARK_PADDING, this.originalWidth - CHECKMARK_PADDING * 2, this.originalWidth - CHECKMARK_PADDING * 2);
         }
 
-        if(isHoveredOrFocused()) {
+        if(this.isHighlighted()) {
             graphics.outline(this.getX(), this.getY(), this.originalWidth, this.originalHeight, OUTLINE_COLOR);
         }
 
-        super.extractContents(graphics, mouseX, mouseY, a);
+        super.extractContents(graphics);
     }
 
     @Override

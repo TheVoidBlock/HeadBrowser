@@ -39,7 +39,7 @@ public class ProgressBarWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
         graphics.fill(this.getX(), this.getY(), this.getX() + this.getWidth(), this.getY() + this.getHeight(), this.backgroundColor);
         graphics.fill(this.getX(), this.getY(), (int) (this.getX() + this.getWidth() * progress), this.getY() + this.getHeight(), this.foregroundColor);
     }

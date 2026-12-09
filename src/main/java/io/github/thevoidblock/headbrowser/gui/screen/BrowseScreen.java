@@ -85,7 +85,7 @@ public class BrowseScreen extends AbstractChildScreen {
         if(HeadBrowser.componentsBound()) {
             BrowseScreen.openInternal(minecraft, heads, parent);
         } else {
-            minecraft.gui.setScreen(new LoadingScreen(LOADING_RESOURCES));
+            minecraft.gui.setScreen(new LoadingScreen(LOADING_RESOURCES, parent));
             HeadBrowser.loadResources().thenAccept(_ -> BrowseScreen.openInternal(minecraft, heads, parent));
         }
     }

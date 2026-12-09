@@ -3,10 +3,10 @@ package io.github.thevoidblock.headbrowser.gui.widget;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,12 +46,12 @@ public class ItemSlotButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, UIConstants.SLOT_SPRITE, this.getX(), this.getY(), SLOT_SIZE, SLOT_SIZE);
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, UIConstants.SLOT_SPRITE, this.getX(), this.getY(), SLOT_SIZE, SLOT_SIZE);
 
         graphics.item(stack, this.getX() + SLOT_ITEM_SIZE_DIFF / 2, this.getY() + SLOT_ITEM_SIZE_DIFF / 2);
 
-        if(this.isHoveredOrFocused()) {
+        if(this.isHighlighted()) {
             graphics.fill(this.getX() + HIGHLIGHT_PADDING, this.getY() + HIGHLIGHT_PADDING, this.getX() + this.getWidth() - HIGHLIGHT_PADDING, this.getY() + this.getHeight() - HIGHLIGHT_PADDING, HIGHLIGHT_COLOR);
         }
     }

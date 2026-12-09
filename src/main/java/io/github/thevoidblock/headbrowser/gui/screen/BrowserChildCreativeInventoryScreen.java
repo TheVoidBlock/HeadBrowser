@@ -2,10 +2,10 @@ package io.github.thevoidblock.headbrowser.gui.screen;
 
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -18,8 +18,8 @@ public class BrowserChildCreativeInventoryScreen extends CreativeModeInventorySc
     }
 
     @Override
-    protected void slotClicked(final @Nullable Slot slot, final int slotId, final int buttonNum, @NonNull ContainerInput containerInput) {
-        super.slotClicked(slot, slotId, buttonNum, containerInput);
+    protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, @NonNull ContainerInput containerInput) {
+        super.slotClicked(slotWidget, slotId, buttonNum, containerInput);
         this.onClose();
     }
 
