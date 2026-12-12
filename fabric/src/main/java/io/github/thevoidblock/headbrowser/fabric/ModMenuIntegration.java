@@ -1,4 +1,4 @@
-package io.github.thevoidblock.headbrowser.config;
+package io.github.thevoidblock.headbrowser.fabric;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;

@@ -1,0 +1,46 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+issueTrackerURL = "https://github.com/thevoidblock/HeadBrowser/issues"
+license = "GPL-3.0"
+
+[[mods]]
+modId = "headbrowser"
+version = "${version}"
+displayName = "Head Browser"
+authors = "TheVoidBlock"
+description = '''
+Client side mod to browse the head database
+'''
+displayURL = "https://modrinth.com/mod/HeadBrowser"
+#logoFile = "icon.png"
+
+[[dependencies.headbrowser]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.headbrowser]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.headbrowser]]
+modId = "architectury"
+type = "required"
+versionRange = "[${architectury_api_version},)"
+ordering = "AFTER"
+side = "CLIENT"
+
+[[dependencies.headbrowser]]
+modId = "cloth_config"
+type = "required"
+versionRange = "[${cloth_config_version},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[mixins]]
+config = "headbrowser.mixins.json"
