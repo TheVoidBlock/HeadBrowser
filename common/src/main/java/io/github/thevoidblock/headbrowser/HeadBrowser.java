@@ -1,5 +1,9 @@
 package io.github.thevoidblock.headbrowser;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.architectury.event.events.client.ClientLifecycleEvent;
+import dev.architectury.event.events.client.ClientTickEvent;
+import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import io.github.thevoidblock.headbrowser.api.MinecraftHeadsAPI;
 import io.github.thevoidblock.headbrowser.config.ModConfig;
 import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
@@ -7,7 +11,7 @@ import io.github.thevoidblock.headbrowser.gui.screen.BrowseScreen;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.AutoConfigClient;
 import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
-import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
@@ -32,24 +36,49 @@ import java.io.File;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-public class HeadBrowser implements ClientModInitializer {
+public class HeadBrowser {
     public static final String MOD_ID = "headbrowser";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-    public static final Minecraft MINECRAFT = Minecraft.getInstance();
-    public static final File MOD_FOLDER = new File(MINECRAFT.gameDirectory, MOD_ID);
+    public static Minecraft MINECRAFT;
+    public static File MOD_FOLDER;
 
-    @Override
-    public void onInitializeClient() {
+    public static void init() {
         AutoConfig.register(ModConfig.class, GsonConfigSerializer::new);
+        registerBrowseScreenKeyMapping();
 
+        ClientLifecycleEvent.CLIENT_STARTED.register(HeadBrowser::init);
+    }
+
+    public static void init(Minecraft minecraft) {
+        MINECRAFT = minecraft;
+        MOD_FOLDER = new File(minecraft.gameDirectory, MOD_ID);
+        
+        readOrDownloadHeads();
+    }
+
+    private static void readOrDownloadHeads() {
         if(!MinecraftHeadsAPI.readHeads()) {
             MinecraftHeadsAPI.downloadAndSaveHeads();
         } else if(System.currentTimeMillis() - MinecraftHeadsAPI.HEADS.downloadTime > config().cacheExpirationTime * 1000L) {
             LOGGER.info("Heads cache expired. Downloading new heads");
             MinecraftHeadsAPI.downloadAndSaveHeads();
         }
+    }
 
-        KeyBindings.registerBindFunctions();
+    private static void registerBrowseScreenKeyMapping() {
+        KeyMapping key = new KeyMapping(
+                "key.headbrowser.browse",
+                InputConstants.KEY_NUMPAD1,
+                new KeyMapping.Category(id("main"))
+        );
+
+        KeyMappingRegistry.register(key);
+
+        ClientTickEvent.CLIENT_POST.register(minecraft -> {
+            if(key.consumeClick()) {
+                BrowseScreen.open(minecraft, MinecraftHeadsAPI.HEADS);
+            }
+        });
     }
 
     public static ModConfig config() {

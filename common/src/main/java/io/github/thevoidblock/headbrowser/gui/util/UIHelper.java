@@ -1,6 +1,5 @@
 package io.github.thevoidblock.headbrowser.gui.util;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.Layout;
