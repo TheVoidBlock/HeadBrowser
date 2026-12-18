@@ -10,6 +10,8 @@ import dev.architectury.hooks.client.screen.ScreenHooks;
 import io.github.thevoidblock.headbrowser.HeadBrowser;
 import io.github.thevoidblock.headbrowser.gui.util.UIConstants;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +23,11 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import static io.github.thevoidblock.headbrowser.HeadBrowser.config;
 
 @Mixin(TitleScreen.class)
-public abstract class TitleScreenMixin {
+public abstract class TitleScreenMixin extends Screen {
+    protected TitleScreenMixin(Component title) {
+        super(title);
+    }
+
     @Shadow
     protected abstract int getHorizontalPosition(int currentButton, int numberOfButtons, int buttonWidth);
 
@@ -47,7 +53,7 @@ public abstract class TitleScreenMixin {
     private void addHeadBrowserButton(CallbackInfo ci,  @Local(name = "currentButton") LocalIntRef currentButton, @Local(name = "topPos") int topPos, @Local(name = "numberOfButtons") int numberOfButtons) {
         if(config().titleButton) {
             currentButton.set(currentButton.get() + 1);
-            Button headBrowserButton = HeadBrowser.createBrowseButton();
+            Button headBrowserButton = HeadBrowser.createBrowseButton(this.minecraft, this);
 
             TitleScreen self = (TitleScreen) (Object) this;
             ScreenHooks.addRenderableWidget(self, headBrowserButton);

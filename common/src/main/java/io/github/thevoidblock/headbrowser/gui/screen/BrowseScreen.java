@@ -79,15 +79,17 @@ public class BrowseScreen extends AbstractChildScreen {
         minecraft.gui.setScreen(HEADS.data.isEmpty() ? new DownloadingHeadsScreen(heads, BrowseScreen::new, parent) : new BrowseScreen(heads, parent));
     }
 
-    public static void open(Minecraft minecraft, Heads heads) {
-        Screen parent = minecraft.gui.screen();
-
+    public static void open(Minecraft minecraft, Heads heads, Screen parent) {
         if(HeadBrowser.componentsBound()) {
             BrowseScreen.openInternal(minecraft, heads, parent);
         } else {
             minecraft.gui.setScreen(new LoadingScreen(LOADING_RESOURCES, parent));
-            HeadBrowser.loadResources().thenAccept(_ -> BrowseScreen.openInternal(minecraft, heads, parent));
+            HeadBrowser.loadResources(minecraft).thenAccept(_ -> BrowseScreen.openInternal(minecraft, heads, parent));
         }
+    }
+
+    public static void open(Minecraft minecraft, Heads heads) {
+        open(minecraft, heads, minecraft.gui.screen());
     }
 
     @Override
@@ -371,7 +373,7 @@ public class BrowseScreen extends AbstractChildScreen {
     private ItemSlotButton getHeadButton(MinecraftHeadsAPI.Head head) {
         ItemStack stack = head.toItem();
         ItemSlotButton button = new ItemSlotButton(stack, (_, input) -> onHeadClicked(input, head));
-        button.setTooltip(Styler.StyleHeadTooltip(head.name(), head.category(), this.favoritesActive));
+        button.setTooltip(Styler.StyleHeadTooltip(head.name(), head.category(), this.favoritesActive, this.minecraft.player));
         return button;
     }
 

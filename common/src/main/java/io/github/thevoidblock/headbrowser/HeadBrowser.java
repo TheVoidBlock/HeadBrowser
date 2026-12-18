@@ -29,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.WorldDataConfiguration;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,7 +40,6 @@ import java.util.concurrent.CompletableFuture;
 public class HeadBrowser {
     public static final String MOD_ID = "headbrowser";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-    public static Minecraft MINECRAFT;
     public static File MOD_FOLDER;
 
     public static void init() {
@@ -50,9 +50,7 @@ public class HeadBrowser {
     }
 
     public static void init(Minecraft minecraft) {
-        MINECRAFT = minecraft;
         MOD_FOLDER = new File(minecraft.gameDirectory, MOD_ID);
-        
         readOrDownloadHeads();
     }
 
@@ -103,22 +101,22 @@ public class HeadBrowser {
         return true;
     }
 
-    public static CompletableFuture<Optional<WorldCreationContext>> loadResources() {
-        PackRepository vanillaOnlyPackRepository = new PackRepository(new ServerPacksSource(MINECRAFT.directoryValidator()));
+    public static CompletableFuture<Optional<WorldCreationContext>> loadResources(Minecraft minecraft) {
+        PackRepository vanillaOnlyPackRepository = new PackRepository(new ServerPacksSource(minecraft.directoryValidator()));
         WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(vanillaOnlyPackRepository, WorldDataConfiguration.DEFAULT, false, true);
         WorldLoader.InitConfig loadConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, LevelBasedPermissionSet.GAMEMASTER);
         return WorldLoader.load(loadConfig, (context) -> new WorldLoader.DataLoadOutput<>(Optional.empty(), context.datapackDimensions()), (resources, _, _, _) -> {
             resources.close();
             return Optional.empty();
-        }, Util.backgroundExecutor(), MINECRAFT);
+        }, Util.backgroundExecutor(), minecraft);
     }
 
     public static boolean canGetHeadItem(Player player) {
         return player != null && player.isCreative();
     }
 
-    public static Button createBrowseButton() {
-        return SpriteIconButton.builder(Component.empty(), _ -> BrowseScreen.open(MINECRAFT, MinecraftHeadsAPI.HEADS), true)
+    public static Button createBrowseButton(Minecraft minecraft, @Nullable Screen parent) {
+        return SpriteIconButton.builder(Component.empty(), _ -> BrowseScreen.open(minecraft, MinecraftHeadsAPI.HEADS, parent), true)
                 .sprite(Identifier.fromNamespaceAndPath(MOD_ID, "headbrowser"), UIConstants.DEFAULT_SIZE, UIConstants.DEFAULT_SIZE)
                 .size(UIConstants.DEFAULT_SIZE, UIConstants.DEFAULT_SIZE)
                 .build();
